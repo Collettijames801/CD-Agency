@@ -1,0 +1,91 @@
+/* CD Automate motion layer.
+   Everything here only applies when motion.js adds .motion to <html>,
+   so the site looks exactly the same if the script fails or the visitor
+   prefers reduced motion. */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------- Reveal on scroll ---------- */
+.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .55s var(--ease-out), transform .55s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.motion [data-reveal].in { opacity: 1; transform: none; }
+
+/* Section headings: the gold line draws first, then the text settles in */
+.motion .section-head h2::after {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .5s var(--ease-soft) .25s;
+}
+.motion .section-head.in h2::after { transform: scaleX(1); }
+.motion .section-head p {
+  opacity: 0;
+  transition: opacity .5s var(--ease-out) .3s;
+}
+.motion .section-head.in p { opacity: 1; }
+
+/* ---------- Hero intro (runs once on load) ---------- */
+.motion .hero .eyebrow,
+.motion .hero h1,
+.motion .hero h1 span,
+.motion .hero p,
+.motion .hero .hero-ctas {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
+}
+.motion .hero h1 span { display: inline-block; }
+.motion .hero .eyebrow::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .45s var(--ease-soft);
+}
+.motion .hero.in .eyebrow { opacity: 1; transform: none; transition-delay: .05s; }
+.motion .hero.in .eyebrow::before { transform: scaleX(1); transition-delay: .15s; }
+.motion .hero.in h1 { opacity: 1; transform: none; transition-delay: .2s; }
+.motion .hero.in h1 span { opacity: 1; transform: none; transition-delay: .55s; }
+.motion .hero.in p { opacity: 1; transform: none; transition-delay: .75s; }
+.motion .hero.in .hero-ctas { opacity: 1; transform: none; transition-delay: .85s; }
+
+/* ---------- Process timeline: green bar fills step by step as you scroll ---------- */
+.motion .steps .step {
+  position: relative;
+  border-top-color: var(--line);
+}
+.motion .steps .step::before {
+  content: "";
+  position: absolute;
+  left: -1px; right: -1px; top: -3px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 8px 8px 0 0;
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left center;
+}
+.motion .steps .step .n,
+.motion .steps .step h3 { transition: color .3s var(--ease-soft); }
+.motion .steps .step.done h3 { color: var(--accent); }
+
+/* ---------- Logo: D draws, C links through it ---------- */
+.logo svg { transition: transform .3s var(--ease-soft); }
+.logo:hover svg { transform: scale(1.06); }
+.motion .logo-anim .lk-mask,
+.motion .logo-anim .lk-c { opacity: 0; }
+.motion .logo-anim.play .lk-d { animation: lk-draw .6s var(--ease-soft) forwards; }
+.motion .logo-anim.play .lk-c { animation: lk-show .01s linear .45s forwards, lk-draw .55s var(--ease-soft) .45s forwards; }
+.motion .logo-anim.play .lk-gap { animation: lk-show .01s linear .45s forwards; }
+.motion .logo-anim.play .lk-lock { animation: lk-show .12s ease-out .98s forwards; }
+@keyframes lk-draw { to { stroke-dashoffset: 0; } }
+@keyframes lk-show { to { opacity: 1; } }
+.motion .logo-anim.play { animation: lk-settle .35s var(--ease-out) 1s; }
+@keyframes lk-settle { 50% { transform: scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .motion [data-reveal], .motion .hero * { opacity: 1 !important; transform: none !important; }
+}
