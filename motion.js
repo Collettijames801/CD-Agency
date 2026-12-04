@@ -55,11 +55,104 @@
     });
   });
 
+  /* ---------- Services cards: small connectors link each card to the next ---------- */
+  var linkGrids = [];
+  document.querySelectorAll('.grid').forEach(function (grid) {
+    var cards = Array.prototype.filter.call(grid.children, function (c) { return c.classList.contains('card'); });
+    if (cards.length < 2) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'card-links');
+    svg.setAttribute('aria-hidden', 'true');
+    grid.appendChild(svg);
+    var state = { grid: grid, cards: cards, svg: svg, links: [] };
+    linkGrids.push(state);
+
+    var canHover = window.matchMedia('(hover: hover)').matches;
+    cards.forEach(function (card, i) {
+      if (!canHover) return;
+      card.addEventListener('mouseenter', function () {
+        state.links.forEach(function (l) { if (l.a === i || l.b === i) l.g.classList.add('hot'); });
+      });
+      card.addEventListener('mouseleave', function () {
+        state.links.forEach(function (l) { l.g.classList.remove('hot'); });
+      });
+    });
+  });
+
+  function layoutLinks(state, instant) {
+    var NS = 'http://www.w3.org/2000/svg';
+    // offsets ignore the reveal transform, so positions match the settled layout
+    var box = function (el) { return { left: el.offsetLeft, top: el.offsetTop, right: el.offsetLeft + el.offsetWidth, bottom: el.offsetTop + el.offsetHeight }; };
+    var g0 = { left: 0, top: 0 };
+    var svg = state.svg;
+    svg.setAttribute('width', state.grid.offsetWidth);
+    svg.setAttribute('height', state.grid.offsetHeight);
+    svg.innerHTML = '';
+    state.links = [];
+    for (var i = 0; i < state.cards.length - 1; i++) {
+      var a = box(state.cards[i]);
+      var b = box(state.cards[i + 1]);
+      var x1, y1, x2, y2;
+      if (Math.abs(a.top - b.top) < 4) {            // same row: link across the gap
+        y1 = y2 = a.top - g0.top + 51;
+        x1 = a.right - g0.left; x2 = b.left - g0.left;
+      } else if (Math.abs(a.left - b.left) < 4) {   // stacked (phones): link down the gap
+        x1 = x2 = a.left - g0.left + 51;
+        y1 = a.bottom - g0.top; y2 = b.top - g0.top;
+      } else continue;                               // end of a row: no link
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'lk');
+      var line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      var len = Math.hypot(x2 - x1, y2 - y1);
+      line.style.strokeDasharray = len; line.style.strokeDashoffset = len;
+      g.appendChild(line);
+      [[x1, y1], [x2, y2]].forEach(function (p) {
+        var c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); c.setAttribute('r', 4);
+        g.appendChild(c);
+      });
+      svg.appendChild(g);
+      state.links.push({ g: g, a: i, b: i + 1 });
+    }
+    if (instant) svg.classList.add('instant');
+    refreshLinks(state);
+    if (instant) requestAnimationFrame(function () { svg.classList.remove('instant'); });
+  }
+
+  function refreshLinks(state) {
+    state.links.forEach(function (l) {
+      if (state.cards[l.a].classList.contains('in') && state.cards[l.b].classList.contains('in')) l.g.classList.add('on');
+    });
+  }
+
+  linkGrids.forEach(function (s) { layoutLinks(s, false); });
+  // Phones fire "resize" every time the address bar slides in or out while scrolling.
+  // Only rebuild the connectors when the width really changes.
+  var rt, lastW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    clearTimeout(rt);
+    rt = setTimeout(function () { linkGrids.forEach(function (s) { layoutLinks(s, true); }); }, 150);
+  });
+
+  /* "Learn more ->" arrows nudge on hover */
+  document.querySelectorAll('.card .price a').forEach(function (a) {
+    a.innerHTML = a.innerHTML.replace(/(&rarr;|→)/, '<span class="arr">$1</span>');
+  });
+
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         entry.target.classList.add('in');
         io.unobserve(entry.target);
+        linkGrids.forEach(function (s) {
+          var k = s.cards.indexOf(entry.target);
+          if (k > -1) setTimeout(function () { refreshLinks(s); }, 420 + Math.min(k, 6) * 70);
+        });
       }
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
@@ -90,7 +183,6 @@
     };
     var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
     update();
   }
 })();

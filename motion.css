@@ -89,3 +89,52 @@
 @media (prefers-reduced-motion: reduce) {
   .motion [data-reveal], .motion .hero * { opacity: 1 !important; transform: none !important; }
 }
+
+/* ---------- Services cards: connectors + hover ---------- */
+.grid { position: relative; }
+.card-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 1; }
+.card-links .lk line { stroke: var(--accent); stroke-width: 1.5; transition: stroke-dashoffset .45s var(--ease-soft), stroke .2s; }
+.card-links .lk circle { fill: var(--gold); stroke: var(--bg); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.4); transition: opacity .25s, transform .3s var(--ease-out), fill .2s; }
+.card-links .lk.on line { stroke-dashoffset: 0 !important; }
+.card-links .lk.on circle { opacity: 1; transform: none; }
+.card-links .lk.hot line { stroke: var(--gold); }
+.card-links .lk.hot circle { fill: var(--accent); transform: scale(1.25); }
+.card-links.instant * { transition: none !important; }
+.grid > .card { transition: border-color .2s, box-shadow .2s, translate .3s var(--ease-soft); }
+.motion .grid > .card[data-reveal] {
+  transition: opacity .55s var(--ease-out), transform .55s var(--ease-out), translate .3s var(--ease-soft), border-color .2s, box-shadow .2s;
+  transition-delay: calc(var(--i, 0) * 70ms), calc(var(--i, 0) * 70ms), 0s, 0s, 0s;
+}
+@media (hover: hover) { .grid > .card:hover { translate: 0 -3px; } }
+.card .price .arr { display: inline-block; transition: transform .2s var(--ease-soft); }
+@media (hover: hover) { .card:hover .price .arr { transform: translateX(4px); } }
+.motion .grid { gap: 26px; }
+
+/* ---------- Phones and tablets: lighter, quicker motion ---------- */
+@media (hover: none), (max-width: 720px) {
+  /* the blurred see-through header is costly to redraw on phones while scrolling */
+  nav { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
+  .motion [data-reveal] { transform: translateY(8px); transition-duration: .4s; }
+  .motion [data-reveal].in { transform: none; }
+  .motion .grid > .card[data-reveal] { transition-duration: .4s, .4s, .3s, .2s, .2s; }
+}
+
+/* ---------- Gold outline on what the visitor hovers, clicks or opens ---------- */
+html { -webkit-tap-highlight-color: transparent; } /* removes the phone's gray tap box */
+@media (hover: hover) {
+  .grid > .card:hover { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 6px 18px rgba(20, 20, 20, .07); }
+  .faq details:hover { border-color: var(--gold); }
+}
+.grid > .card:active, .grid > .card:focus-within,
+.btn:active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold);
+}
+.faq details[open] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), 0 4px 14px rgba(20, 20, 20, .05);
+}
+.faq details { transition: border-color .25s, box-shadow .25s; }
+.sub a:active { box-shadow: inset 0 0 0 2px var(--gold); }
+/* keyboard focus ring in gold to match */
+.grid > .card a:focus-visible, .faq summary:focus-visible { outline-color: var(--gold); }
