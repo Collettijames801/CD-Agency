@@ -6,27 +6,41 @@
   var root = document.documentElement;
   root.classList.add('motion');
 
-  /* ---------- Logo: plays once per visit ---------- */
+  /* ---------- Logo: plays on every page load, and again on hover ---------- */
   var logoSvg = document.querySelector('nav .logo svg, .logo svg');
-  var played = false;
-  try { played = sessionStorage.getItem('cdLogoPlayed') === '1'; } catch (e) {}
-  if (logoSvg && !played) {
+  if (logoSvg) {
     var shapes = logoSvg.querySelectorAll('path, rect');
     if (shapes.length === 5) {
+      var lockup = logoSvg.parentElement;
       var d = shapes[0], gap = shapes[1], c = shapes[2], lockRect = shapes[3], lockStem = shapes[4];
       d.classList.add('lk-d');
       c.classList.add('lk-c');
       gap.classList.add('lk-gap', 'lk-mask');
       lockRect.classList.add('lk-lock', 'lk-mask');
       lockStem.classList.add('lk-lock', 'lk-mask');
-      [d, c].forEach(function (p) {
-        var len = Math.ceil(p.getTotalLength()) + 2;
-        p.style.strokeDasharray = len + ' ' + len;
-        p.style.strokeDashoffset = len;
-      });
-      logoSvg.classList.add('logo-anim');
-      requestAnimationFrame(function () { logoSvg.classList.add('play'); });
-      try { sessionStorage.setItem('cdLogoPlayed', '1'); } catch (e) {}
+      var busy = false;
+      var playLogo = function () {
+        if (busy) return;
+        busy = true;
+        [d, c].forEach(function (p) {
+          var len = Math.ceil(p.getTotalLength()) + 2;
+          p.style.strokeDasharray = len + ' ' + len;
+          p.style.strokeDashoffset = len;
+        });
+        logoSvg.classList.add('logo-anim');
+        void logoSvg.getBoundingClientRect(); // restart cleanly
+        logoSvg.classList.add('play');
+        lockup.classList.add('lockup-play');
+        // the finished frame matches the normal logo, so this swap is invisible
+        setTimeout(function () {
+          logoSvg.classList.remove('logo-anim', 'play');
+          lockup.classList.remove('lockup-play');
+          [d, c].forEach(function (p) { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; });
+          busy = false;
+        }, 2300);
+      };
+      requestAnimationFrame(playLogo); // every page load
+      if (window.matchMedia('(hover: hover)').matches) lockup.addEventListener('mouseenter', playLogo);
     }
   }
 
