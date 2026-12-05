@@ -172,6 +172,40 @@
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
   targets.forEach(function (el) { io.observe(el); });
 
+  /* ---------- FAQ: answers slide open and closed ---------- */
+  document.querySelectorAll('.faq details').forEach(function (det) {
+    var summary = det.querySelector('summary');
+    if (!summary || !det.animate) return;
+    var anim = null;
+    var finish = function (open) {
+      det.open = open;
+      det.classList.remove('closing');
+      det.style.height = det.style.overflow = '';
+      anim = null;
+    };
+    summary.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (anim) anim.cancel();
+      var start = det.offsetHeight;
+      det.style.overflow = 'hidden';
+      if (!det.open || det.classList.contains('closing')) {
+        det.classList.remove('closing');
+        det.style.height = start + 'px';
+        det.open = true;
+        det.style.height = '';
+        var end = det.offsetHeight;
+        anim = det.animate({ height: [start + 'px', end + 'px'] }, { duration: 320, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' });
+        anim.onfinish = function () { finish(true); };
+      } else {
+        det.classList.add('closing');
+        var endC = summary.offsetHeight;
+        anim = det.animate({ height: [start + 'px', endC + 'px'] }, { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+        anim.onfinish = function () { finish(false); };
+      }
+      anim.oncancel = function () { det.style.height = ''; };
+    });
+  });
+
   /* ---------- Process timeline: fill tied to scroll position ---------- */
   var stepLists = document.querySelectorAll('.steps');
   if (stepLists.length) {

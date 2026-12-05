@@ -155,3 +155,23 @@ nav .logo .wordmark { font-size: 1.4rem; letter-spacing: -0.015em; line-height: 
   animation: wm-in .6s var(--ease-out) 1.4s forwards;
 }
 @keyframes wm-in { to { clip-path: inset(0 0 0 0); transform: none; } }
+
+/* ---------- FAQ: answer fades in as it slides open; plus turns into a minus ---------- */
+.motion .faq details p { opacity: 0; transform: translateY(-4px); transition: opacity .3s var(--ease-out) .05s, transform .3s var(--ease-out) .05s; }
+.motion .faq details[open]:not(.closing) p { opacity: 1; transform: none; }
+.motion .faq details.closing p { transition-duration: .18s; transition-delay: 0s; }
+.motion .faq summary { position: relative; padding-right: 34px; }
+.motion .faq summary::after,
+.motion .faq summary::before {
+  content: "";
+  position: absolute; right: 2px; top: 50%;
+  width: 14px; height: 2px; margin-top: -1px;
+  background: var(--accent); border-radius: 2px;
+  font-size: 0;
+  transition: transform .3s var(--ease-soft), background-color .2s;
+}
+.motion .faq summary::before { transform: rotate(90deg); }
+.motion .faq details[open]:not(.closing) summary::before { transform: rotate(180deg); }
+.motion .faq details[open]:not(.closing) summary::after { transform: rotate(180deg); }
+.motion .faq details[open]:not(.closing) summary::after,
+.motion .faq details[open]:not(.closing) summary::before { background: var(--gold); }
