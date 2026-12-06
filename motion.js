@@ -114,7 +114,7 @@
 
   /* ---------- Showcase: scroll reveal (computers only) ---------- */
   var reveal = document.querySelector('.sc-reveal');
-  var bigScreen = window.matchMedia('(min-width: 821px) and (hover: hover)');
+  var bigScreen = window.matchMedia('(min-height: 560px)'); // any screen tall enough for the effect, phones included
   if (reveal) {
     var pin = reveal.querySelector('.sc-pin');
     // The window follows the scroll position, but glides toward it instead of
