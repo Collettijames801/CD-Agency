@@ -317,7 +317,9 @@
      running: a gold signal flows from box to box and each box lights up. */
   var net = document.querySelector('.hero-net');
   if (net && net.getContext) (function () {
-    var ctx = net.getContext('2d');
+    var mainCtx = net.getContext('2d'), ctx = mainCtx;
+    // phones: the workflows get their own small, full-sharpness layer; the dot web is drawn once
+    var flowCv = null, flowCtx = null, fdpr = 1, stripTop = 0, stripH = 0;
     var hero = net.parentElement;
     var hasPath = typeof Path2D === 'function';
     var ICON = {
@@ -343,12 +345,14 @@
     var nodes = [], edges = [], dotPulses = [], W = 0, H = 0, dpr = 1;
     var boxes = [], links = [], flowPulses = [], box = 44, flowArea = null;
     var compact = false, activeFlow = 0, flowAlpha = [1, 1, 1], fireAt = 0;
+    var still = false; // phones: has the still dot web been drawn yet
     var running = false, raf = 0, lastT = 0, nextDot = 0, nextFlow = 600, flowTurn = 0;
     var phone = window.matchMedia('(max-width: 820px)').matches;
 
     var build = function () {
       // phones draw at a lower resolution (the lines are faint, so it looks the same)
-      dpr = Math.min(phone ? 1.25 : 2, window.devicePixelRatio || 1);
+      still = false;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       W = hero.clientWidth; H = hero.clientHeight;
       net.width = Math.round(W * dpr); net.height = Math.round(H * dpr);
       var gap = W < 700 ? 92 : 104;
@@ -373,7 +377,7 @@
       boxes = []; links = []; flowPulses = []; flowArea = null;
       var copy = hero.querySelector('.wrap');
       var textRight = 0;
-      Array.prototype.forEach.call(copy.querySelectorAll('h1, p, .hero-ctas'), function (el) {
+      Array.prototype.forEach.call(copy.querySelectorAll('h1, p, .hero-ctas, .hero-live'), function (el) {
         var r = el.getBoundingClientRect(), h = hero.getBoundingClientRect();
         textRight = Math.max(textRight, r.left - h.left + measureText(el));
       });
@@ -385,9 +389,10 @@
       var spanX, x0, yFor;
       if (compact) {
         // phones and narrow windows: one workflow at a time in the strip under the buttons
-        var ctas = hero.querySelector('.hero-ctas');
+        // start the strip below the last thing in the hero copy (the status line, if there is one)
+        var lastEl = hero.querySelector('.hero-live') || hero.querySelector('.hero-ctas');
         var hr = hero.getBoundingClientRect();
-        top = ctas.getBoundingClientRect().bottom - hr.top + 34;
+        top = lastEl.getBoundingClientRect().bottom - hr.top + 30;
         bottom = H - 34;
         if (bottom - top < 80) return;
         box = 36;
@@ -425,6 +430,21 @@
       });
       edges = edges.filter(function (e) { return !nodes[e[0]].hide && !nodes[e[1]].hide; });
       nodes.forEach(function (n, i) { n.links = n.links.filter(function (j) { return !n.hide && !nodes[j].hide; }); });
+      if (phone) {
+        if (!flowCv) {
+          flowCv = document.createElement('canvas');
+          flowCv.className = 'hero-net-flow';
+          flowCv.setAttribute('aria-hidden', 'true');
+          net.insertAdjacentElement('afterend', flowCv);
+          flowCtx = flowCv.getContext('2d');
+        }
+        fdpr = Math.min(2, window.devicePixelRatio || 1);
+        stripTop = Math.max(0, flowArea.y - 24);
+        stripH = Math.min(H - stripTop, flowArea.y2 - flowArea.y + 48);
+        flowCv.style.top = stripTop + 'px';
+        flowCv.style.height = stripH + 'px';
+        flowCv.width = Math.round(W * fdpr); flowCv.height = Math.round(stripH * fdpr);
+      }
     };
     // width of the headline's longest line (the h1 box is wider than its text)
     var measureText = function (el) {
@@ -454,16 +474,33 @@
 
     var frame = function (now) {
       raf = requestAnimationFrame(frame);
-      if (phone && now - lastT < 32) return; // ~30 fps on phones
+      if (phone && now - lastT < 32) return; // ~30 fps on phones (only the small workflow layer redraws)
       var dt = lastT ? Math.min(60, now - lastT) : 16;
       lastT = now;
       var t = now / 1000;
+      // 1. faint dot network (kept out of the workflow area so the boxes sit on a clean patch)
+      var P = phone ? nodes : nodes.map(function (n) { return pos(n, t); });
+      if (phone) {
+        if (!still) {
+          still = true;
+          mainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          mainCtx.clearRect(0, 0, W, H);
+          mainCtx.lineWidth = 1; mainCtx.strokeStyle = 'rgba(31,77,58,0.14)';
+          mainCtx.beginPath();
+          edges.forEach(function (e) { mainCtx.moveTo(nodes[e[0]].x, nodes[e[0]].y); mainCtx.lineTo(nodes[e[1]].x, nodes[e[1]].y); });
+          mainCtx.stroke();
+          mainCtx.fillStyle = 'rgba(31,77,58,0.3)'; mainCtx.beginPath();
+          nodes.forEach(function (n) { if (!n.hide) { mainCtx.moveTo(n.x + 2, n.y); mainCtx.arc(n.x, n.y, 2, 0, 6.283); } });
+          mainCtx.fill();
+        }
+        if (!flowCv || !boxes.length) return;
+        ctx = flowCtx;
+        ctx.setTransform(fdpr, 0, 0, fdpr, 0, -stripTop * fdpr);
+        ctx.clearRect(0, stripTop, W, stripH);
+      } else {
+      ctx = mainCtx;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-
-      // 1. faint dot network (kept out of the workflow area so the boxes sit on a clean patch)
-      var P = nodes.map(function (n) { return pos(n, t); });
-
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(31,77,58,0.14)';
       ctx.beginPath();
       edges.forEach(function (e) { ctx.moveTo(P[e[0]].x, P[e[0]].y); ctx.lineTo(P[e[1]].x, P[e[1]].y); });
@@ -472,11 +509,12 @@
       ctx.beginPath();
       nodes.forEach(function (n, i) { if (!n.hide) { ctx.moveTo(P[i].x + 2, P[i].y); ctx.arc(P[i].x, P[i].y, 2, 0, 6.283); } });
       ctx.fill();
-      nodes.forEach(function (n, i) {
+      }
+      if (!phone) nodes.forEach(function (n, i) {
         n.glow = Math.max(0, n.glow - dt / 900);
         if (n.glow > 0) { ctx.fillStyle = 'rgba(184,137,58,' + (0.5 * n.glow).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(P[i].x, P[i].y, 2 + 6 * n.glow, 0, 6.283); ctx.fill(); }
       });
-      if (now > nextDot) {
+      if (!phone && now > nextDot) {
         var st = Math.floor(Math.random() * nodes.length);
         if (nodes[st] && nodes[st].hide) st = -1;
         if (nodes[st] && nodes[st].links.length) dotPulses.push({ a: st, b: nodes[st].links[Math.floor(Math.random() * nodes[st].links.length)], k: 0, hops: 2 });
@@ -516,7 +554,8 @@
         flowTurn++; nextFlow = now + (compact ? 3600 : 3200);
       }
       if (fireAt && now > fireAt) { fire(FLOWS[activeFlow].first); fireAt = 0; }
-      if (compact) flowAlpha = flowAlpha.map(function (a, i) { var to = i === activeFlow ? 1 : 0; return a + (to - a) * Math.min(1, dt / 220); });
+      // straight 300 ms crossfade, so the previous workflow is fully gone before the next one runs
+      if (compact) flowAlpha = flowAlpha.map(function (a, i) { var to = i === activeFlow ? 1 : 0, st = dt / 300; return to > a ? Math.min(1, a + st) : Math.max(0, a - st); });
       var nextHops = [];
       flowPulses = flowPulses.filter(function (p) {
         p.k += dt / 900;
@@ -571,6 +610,120 @@
     window.addEventListener('resize', function () { if (window.innerWidth !== nw) { nw = window.innerWidth; phone = window.matchMedia('(max-width: 820px)').matches; build(); } });
   })();
 
+  /* ---------- Live status line: uses the visitor's own clock ---------- */
+  var timeEl = document.querySelector('.hero-time');
+  if (timeEl) {
+    var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var liveLine = function () {
+      var d = new Date(), h = d.getHours(), day = d.getDay();
+      var clock = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      var weekend = day === 0 || day === 6, open = !weekend && h >= 8 && h < 18;
+      var tail = open ? 'Everything is handled, even when your team is busy.'
+        : weekend ? 'It\u2019s the weekend. Everything is still handled.'
+        : h >= 22 || h < 6 ? 'Your office is closed. Everything is still handled.'
+        : 'It\u2019s after hours. Everything is still handled.';
+      timeEl.textContent = ' It’s ' + clock + ' on ' + days[day] + '. ' + tail;
+    };
+    var bold = document.querySelector('.hero-live b');
+    if (bold) bold.textContent = 'Online now';
+    liveLine();
+    setInterval(liveLine, 30000);
+  }
+
+  /* ---------- Section titles write in behind a gold cursor the first time they appear ---------- */
+  var decodeOnce = function (h) {
+    if (!h || h.__decoded) return;
+    h.__decoded = true;
+    h.classList.add('write-in');
+    setTimeout(function () { h.classList.add('written'); }, 1300);
+  };
+
+  /* ---------- AI demos: "Thinking" shimmer before the AI receptionist replies ---------- */
+  document.querySelectorAll('.cd-typing').forEach(function (t) {
+    var next = t.nextElementSibling;
+    var who = next && next.querySelector('.who');
+    if (who && /AI/.test(who.textContent)) {
+      t.innerHTML = '<span class="think">Thinking…</span>';
+      t.classList.add('has-think');
+    }
+  });
+
+  /* ---------- Missed-calls calculator ---------- */
+  var calc = document.getElementById('calc');
+  if (calc) (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+    var shown = { m: 0, y: 0, j: 0 }, anim = 0;
+    var fill = function (inp) { inp.style.setProperty('--fill', ((inp.value - inp.min) / (inp.max - inp.min) * 100) + '%'); };
+    var run = function (instant) {
+      var calls = +$('c-calls').value, value = +$('c-value').value, rate = +$('c-rate').value;
+      ['c-calls', 'c-value', 'c-rate'].forEach(function (id) { fill($(id)); });
+      $('o-calls').textContent = calls;
+      $('o-value').textContent = money(value);
+      $('o-rate').textContent = rate + '%';
+      var jobs = calls * 52 / 12 * rate / 100;
+      var target = { m: jobs * value, y: jobs * value * 12, j: jobs };
+      $('r-math').textContent = calls + ' calls a week × ' + rate + '% booking × ' + money(value) + ' per job';
+      $('r-meter').style.setProperty('--m', Math.min(1, Math.sqrt(target.m / 60000)).toFixed(3));
+      cancelAnimationFrame(anim);
+      var from = { m: shown.m, y: shown.y, j: shown.j }, t0 = performance.now(), dur = instant ? 0 : 450;
+      var step = function (now) {
+        var k = dur ? Math.min(1, (now - t0) / dur) : 1;
+        var e = 1 - Math.pow(1 - k, 3);
+        shown = { m: from.m + (target.m - from.m) * e, y: from.y + (target.y - from.y) * e, j: from.j + (target.j - from.j) * e };
+        $('r-month').textContent = money(shown.m);
+        $('r-year').textContent = money(shown.y);
+        $('r-jobs').textContent = Math.round(shown.j);
+        if (k < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    ['c-calls', 'c-value', 'c-rate'].forEach(function (id) { $(id).addEventListener('input', function () { run(false); }); });
+    // count up from zero the first time the panel comes into view
+    run(true); shown = { m: 0, y: 0, j: 0 };
+    $('r-month').textContent = '$0'; $('r-year').textContent = '$0'; $('r-jobs').textContent = '0';
+    new IntersectionObserver(function (en, ob) {
+      if (en[0].isIntersecting) { ob.disconnect(); run(false); }
+    }, { threshold: 0.4 }).observe(calc.querySelector('.calc-panel'));
+  })();
+
+  /* ---------- Phones: Call / Text bar after the top section ---------- */
+  (function () {
+    var bar = document.createElement('div');
+    bar.className = 'callbar';
+    bar.innerHTML = '<a class="call" href="tel:+17322994366"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</a>' +
+      '<a href="sms:+17322994366"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 5h16v11H8l-4 3z"/></svg>Text</a>';
+    document.body.appendChild(bar);
+    var heroEl = document.querySelector('.hero');
+    var heroGone = !heroEl, endSeen = false;
+    if (heroEl) new IntersectionObserver(function (en) { heroGone = !en[0].isIntersecting; set(); }).observe(heroEl);
+    var ends = document.querySelectorAll('#contact, footer');
+    var visibleEnds = 0;
+    var endIO = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { visibleEnds += e.isIntersecting ? 1 : (e.target.__seen ? -1 : 0); e.target.__seen = e.isIntersecting; });
+      endSeen = visibleEnds > 0; set();
+    });
+    ends.forEach(function (e) { endIO.observe(e); });
+    function set() { bar.classList.toggle('show', heroGone && !endSeen); }
+  })();
+
+  /* ---------- Computers: soft glow follows the cursor in the dark sections ---------- */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.sc-band').forEach(function (bandEl) {
+      var g = document.createElement('div');
+      g.className = 'band-glow';
+      bandEl.insertBefore(g, bandEl.firstChild);
+      if (getComputedStyle(bandEl).position === 'static') bandEl.style.position = 'relative';
+      var x = 0, y = 0, pending = false;
+      bandEl.addEventListener('pointermove', function (e) {
+        var r = bandEl.getBoundingClientRect(); x = e.clientX - r.left; y = e.clientY - r.top;
+        if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; g.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }); }
+        g.classList.add('on');
+      });
+      bandEl.addEventListener('pointerleave', function () { g.classList.remove('on'); });
+    });
+  }
+
   /* ---------- Reveal on scroll ---------- */
   var groups = [
     '.section-head',
@@ -578,7 +731,8 @@
     '.steps > .step',
     '.faq > details',
     '.policies > .policy',
-    '.pricing', '.other', '.cta-box'
+    '.pricing', '.other', '.cta-box',
+    '.calc-inputs', '.calc-panel'
   ];
   var targets = [];
   groups.forEach(function (sel) {
@@ -681,29 +835,48 @@
     a.innerHTML = a.innerHTML.replace(/(&rarr;|→)/, '<span class="arr">$1</span>');
   });
 
-  // Plays when an item comes into view, and resets once it is completely off
-  // screen, so it plays again whichever direction you scroll back from.
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('in');
-      linkGrids.forEach(function (s) {
-        var k = s.cards.indexOf(entry.target);
-        if (k > -1) setTimeout(function () { refreshLinks(s); }, 420 + Math.min(k, 6) * 70);
-      });
+  // Tied to scroll position: items rise in as they come up from the bottom of the
+  // screen and sink back out as you scroll up, so any back-and-forth plays it
+  // forward or backward. The extras (gold underline, decoding title, card
+  // connectors) switch on once an item is mostly in, and off once it has sunk away.
+  var rvTick = false;
+  var rvUpdate = function () {
+    rvTick = false;
+    var vh = window.innerHeight;
+    var rects = targets.map(function (el) { return el.getBoundingClientRect(); });
+    targets.forEach(function (el, n) {
+      var r = rects[n];
+      if (r.top > vh * 1.4 || r.bottom < -vh * 0.5) { if (el.__rv !== 0 && r.top > vh) setRv(el, 0); return; }
+      var i = +el.style.getPropertyValue('--i') || 0;
+      var p = (vh * 0.97 - r.top) / (vh * 0.2) - i * 0.12;
+      p = Math.max(0, Math.min(1, p));
+      if (r.top < 0) p = 1; // already scrolled past: stay shown
+      setRv(el, p);
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-  var ioOut = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) return;
-      entry.target.classList.remove('in');
+  };
+  var setRv = function (el, p) {
+    if (Math.abs((el.__rv || 0) - p) < 0.004 && p !== 0 && p !== 1) return;
+    el.__rv = p;
+    el.style.setProperty('--rv', p.toFixed(3));
+    if (p > 0.6 && !el.classList.contains('in')) {
+      el.classList.add('in');
+      if (el.classList.contains('section-head')) decodeOnce(el.querySelector('h2'));
       linkGrids.forEach(function (s) {
-        var k = s.cards.indexOf(entry.target);
+        var k = s.cards.indexOf(el);
+        if (k > -1) setTimeout(function () { refreshLinks(s); }, 300);
+      });
+    } else if (p < 0.15 && el.classList.contains('in')) {
+      el.classList.remove('in');
+      linkGrids.forEach(function (s) {
+        var k = s.cards.indexOf(el);
         if (k > -1) s.links.forEach(function (l) { if (l.a === k || l.b === k) l.g.classList.remove('on'); });
       });
-    });
-  }, { threshold: 0 });
-  targets.forEach(function (el) { io.observe(el); ioOut.observe(el); });
+    }
+  };
+  var rvScroll = function () { if (!rvTick) { rvTick = true; requestAnimationFrame(rvUpdate); } };
+  window.addEventListener('scroll', rvScroll, { passive: true });
+  window.addEventListener('resize', rvScroll);
+  rvUpdate();
 
   /* ---------- FAQ: answers slide open and closed ---------- */
   document.querySelectorAll('.faq details').forEach(function (det) {
