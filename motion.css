@@ -222,8 +222,10 @@ nav .logo .wordmark { font-size: 1.4rem; letter-spacing: -0.015em; line-height: 
 .motion .cd-typing i:nth-child(2) { animation-delay: .15s; }
 .motion .cd-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes cd-dot { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
-.motion .call-demo.live .cd-live i { animation: cd-pulse 1.6s infinite; }
-@keyframes cd-pulse { 0% { box-shadow: 0 0 0 0 rgba(47,154,100,.5); } 70%, 100% { box-shadow: 0 0 0 7px rgba(47,154,100,0); } }
+.cd-live i { position: relative; }
+.cd-live i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(47,154,100,.5); opacity: 0; }
+.motion .call-demo.live .cd-live i::after { animation: cd-pulse 1.6s infinite; }
+@keyframes cd-pulse { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
 .motion .call-demo .cd-booked.show { animation: cd-pop .5s var(--ease-out); }
 @keyframes cd-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.02); } 100% { transform: none; } }
 .motion .call-demo .cd-check path { stroke-dashoffset: 16; transition: stroke-dashoffset .35s var(--ease-soft) .3s; }
@@ -488,4 +490,13 @@ html:not(.motion) .sc-cover, html:not(.motion) .sc-arrow { display: none; }
 @media (max-width: 820px) {
   .motion .hero { padding-bottom: 190px; }
   .motion .hero-net { -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.5) 60%, #000 78%); mask-image: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.5) 60%, #000 78%); }
+}
+
+/* ---------- Phones: lighter drawing work for older devices ---------- */
+@media (max-width: 820px) {
+  /* the wheel no longer zooms while the window opens (that forced all 12 cards to redraw every frame) */
+  .motion .sc-band .sc-stage { transform: none; }
+  /* smaller, cheaper shadows under the wheel cards */
+  .sc-face .cd-card, .sc-cover { box-shadow: 0 14px 28px -14px rgba(0,0,0,.6); }
+  .cd-card { box-shadow: 0 1px 2px rgba(20,20,20,.04), 0 10px 24px -12px rgba(31,77,58,.2); }
 }
