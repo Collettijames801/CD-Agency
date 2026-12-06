@@ -469,3 +469,23 @@ html:not(.motion) .sc-cover, html:not(.motion) .sc-arrow { display: none; }
 }
 .hw-band .wrap { width: 100%; }
 .motion .hw-band .steps .step::before { background: var(--gold); }
+
+/* ---------- Homepage hero: faint connected dots with gold pulses ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero > .wrap { position: relative; z-index: 1; }
+.hero-net {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+  opacity: 0; transition: opacity 1.2s ease .3s;
+  /* quieter behind the headline, a little stronger on the open right side */
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.45) 40%, #000 75%);
+          mask-image: linear-gradient(90deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.45) 40%, #000 75%);
+}
+.hero-net.on { opacity: 1; }
+@media (max-width: 820px) {
+  .hero-net { -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.5)); mask-image: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.5)); }
+}
+/* phones: room under the buttons for the one-at-a-time workflow strip */
+@media (max-width: 820px) {
+  .motion .hero { padding-bottom: 190px; }
+  .motion .hero-net { -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.5) 60%, #000 78%); mask-image: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.5) 60%, #000 78%); }
+}

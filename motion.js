@@ -286,6 +286,262 @@
     go(0);
   })();
 
+  /* ---------- Homepage hero: faint dot network + n8n-style workflows ----------
+     A web of faint dots fills the hero. On the open right side, three small
+     workflows (boxes joined by curved links, like an n8n canvas) take turns
+     running: a gold signal flows from box to box and each box lights up. */
+  var net = document.querySelector('.hero-net');
+  if (net && net.getContext) (function () {
+    var ctx = net.getContext('2d');
+    var hero = net.parentElement;
+    var hasPath = typeof Path2D === 'function';
+    var ICON = {
+      phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+      ai: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z',
+      cal: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4',
+      text: 'M4 5h16v11H8l-4 3z',
+      mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+      list: 'M4 7h9M4 12h9M4 17h9M16 6.5l1.6 1.6L21 4.7M16 16.5l1.6 1.6 3.4-3.4',
+      books: 'M6 4h12v16H6zM9 8h6M9 12h6M9 16h4',
+      done: 'M5 12.5l4.5 4.5L19 7.5',
+      star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z'
+    };
+    // workflows: boxes placed by fraction of the free area, links by index
+    var FLOWS = [
+      { boxes: [['Incoming call', 'phone', 0, .18], ['AI agent', 'ai', .36, .18], ['Calendar', 'cal', .74, .04], ['Text owner', 'text', .74, .32]],
+        links: [[0, 1], [1, 2], [1, 3]] },
+      { boxes: [['Order email', 'mail', .06, .55], ['Check items', 'list', .42, .55], ['Accounting app', 'books', .80, .55]],
+        links: [[0, 1], [1, 2]] },
+      { boxes: [['Job done', 'done', 0, .9], ['Review request', 'star', .38, .9], ['5-star review', 'star', .76, .82]],
+        links: [[0, 1], [1, 2]] }
+    ];
+    var nodes = [], edges = [], dotPulses = [], W = 0, H = 0, dpr = 1;
+    var boxes = [], links = [], flowPulses = [], box = 44, flowArea = null;
+    var compact = false, activeFlow = 0, flowAlpha = [1, 1, 1], fireAt = 0;
+    var running = false, raf = 0, lastT = 0, nextDot = 0, nextFlow = 600, flowTurn = 0;
+    var phone = window.matchMedia('(max-width: 820px)').matches;
+
+    var build = function () {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = hero.clientWidth; H = hero.clientHeight;
+      net.width = Math.round(W * dpr); net.height = Math.round(H * dpr);
+      var gap = W < 700 ? 78 : 104;
+      nodes = []; edges = [];
+      for (var y = gap * 0.5; y < H + gap * 0.5; y += gap) {
+        for (var x = gap * 0.5; x < W + gap * 0.5; x += gap) {
+          nodes.push({ x: x + (Math.random() - .5) * gap * .7, y: y + (Math.random() - .5) * gap * .7,
+                       a: Math.random() * 6.28, s: .25 + Math.random() * .35, r: 4 + Math.random() * 6, glow: 0, links: [] });
+        }
+      }
+      nodes.forEach(function (n, i) {
+        var near = nodes.map(function (m, j) { return { j: j, d: (m.x - n.x) * (m.x - n.x) + (m.y - n.y) * (m.y - n.y) }; })
+          .filter(function (o) { return o.j !== i && o.d < gap * gap * 2.2; })
+          .sort(function (a, b) { return a.d - b.d; }).slice(0, 2 + (i % 2));
+        near.forEach(function (o) {
+          var a = Math.min(i, o.j), b = Math.max(i, o.j);
+          if (!edges.some(function (e) { return e[0] === a && e[1] === b; })) { edges.push([a, b]); nodes[a].links.push(b); nodes[b].links.push(a); }
+        });
+      });
+      dotPulses = [];
+      // place the workflows in the free space to the right of the text
+      boxes = []; links = []; flowPulses = []; flowArea = null;
+      var copy = hero.querySelector('.wrap');
+      var textRight = 0;
+      Array.prototype.forEach.call(copy.querySelectorAll('h1, p, .hero-ctas'), function (el) {
+        var r = el.getBoundingClientRect(), h = hero.getBoundingClientRect();
+        textRight = Math.max(textRight, r.left - h.left + measureText(el));
+      });
+      var left = textRight + 60, right = W - 40, top = 92, bottom = H - 70;
+      var free = right - left;
+      if (!hasPath) return;
+      flowArea = null;
+      compact = free < 330;
+      var spanX, x0, yFor;
+      if (compact) {
+        // phones and narrow windows: one workflow at a time in the strip under the buttons
+        var ctas = hero.querySelector('.hero-ctas');
+        var hr = hero.getBoundingClientRect();
+        top = ctas.getBoundingClientRect().bottom - hr.top + 34;
+        bottom = H - 34;
+        if (bottom - top < 80) return;
+        box = 36;
+        left = 24; right = W - 24;
+        spanX = right - left - box; x0 = left;
+        yFor = function (f, v) {
+          var ys = f.boxes.map(function (b) { return b[3]; }), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+          var room = bottom - top - box - 18;
+          return top + (hi > lo ? (v - lo) / (hi - lo) * room : room / 2);
+        };
+        activeFlow = 0; flowAlpha = [1, 0, 0];
+      } else {
+        box = free > 520 ? 46 : 40;
+        spanX = Math.min(free - box - 40, 560); x0 = left + (free - box - spanX) / 2;
+        yFor = function (f, v) { return top + v * (bottom - top - box); };
+        flowAlpha = [1, 1, 1];
+      }
+      FLOWS.forEach(function (f, fi) {
+        var start = boxes.length;
+        f.boxes.forEach(function (bx) {
+          boxes.push({ label: bx[0], icon: new Path2D(ICON[bx[1]]), x: x0 + bx[2] * spanX, y: yFor(f, bx[3]), lit: 0, flow: fi, out: [], gold: bx[0] === '5-star review' });
+        });
+        f.links.forEach(function (l) {
+          links.push({ a: start + l[0], b: start + l[1] });
+          boxes[start + l[0]].out.push(links.length - 1);
+        });
+        f.first = start;
+      });
+      var xs = boxes.map(function (b) { return b.x; }), ys = boxes.map(function (b) { return b.y; });
+      var pad = compact ? 14 : 34;
+      flowArea = { x: Math.min.apply(null, xs) - pad, y: Math.min.apply(null, ys) - pad,
+                   x2: Math.max.apply(null, xs) + box + pad, y2: Math.max.apply(null, ys) + box + pad + (compact ? 8 : 0) };
+    };
+    // width of the headline's longest line (the h1 box is wider than its text)
+    var measureText = function (el) {
+      var range = document.createRange(); range.selectNodeContents(el);
+      var w = 0; Array.prototype.forEach.call(range.getClientRects(), function (r) { w = Math.max(w, r.right - el.getBoundingClientRect().left); });
+      return w || el.getBoundingClientRect().width;
+    };
+    var pos = function (n, t) { return { x: n.x + Math.cos(n.a + t * n.s) * n.r, y: n.y + Math.sin(n.a * 1.3 + t * n.s * .8) * n.r }; };
+    // n8n-style curve: leaves the right side of one box, enters the left side of the next
+    var curve = function (A, B) {
+      var x1 = A.x + box, y1 = A.y + box / 2, x2 = B.x, y2 = B.y + box / 2, dx = Math.max(30, (x2 - x1) * .5);
+      return [x1, y1, x1 + dx, y1, x2 - dx, y2, x2, y2];
+    };
+    var bez = function (c, t) {
+      var u = 1 - t;
+      return { x: u * u * u * c[0] + 3 * u * u * t * c[2] + 3 * u * t * t * c[4] + t * t * t * c[6],
+               y: u * u * u * c[1] + 3 * u * u * t * c[3] + 3 * u * t * t * c[5] + t * t * t * c[7] };
+    };
+    var roundRect = function (x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    };
+    var fire = function (bi, into) {
+      boxes[bi].lit = 1;
+      boxes[bi].out.forEach(function (li) { (into || flowPulses).push({ link: li, k: 0 }); });
+    };
+
+    var frame = function (now) {
+      raf = requestAnimationFrame(frame);
+      if (phone && now - lastT < 32) return; // ~30 fps on phones
+      var dt = lastT ? Math.min(60, now - lastT) : 16;
+      lastT = now;
+      var t = now / 1000;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. faint dot network (kept out of the workflow area so the boxes sit on a clean patch)
+      var P = nodes.map(function (n) { return pos(n, t); });
+      ctx.save();
+      if (flowArea) {
+        var fx = flowArea.x, fy = flowArea.y, fw = flowArea.x2 - fx, fh = flowArea.y2 - fy, fr = 28;
+        ctx.beginPath(); ctx.rect(0, 0, W, H);
+        ctx.moveTo(fx + fr, fy); ctx.arcTo(fx + fw, fy, fx + fw, fy + fh, fr); ctx.arcTo(fx + fw, fy + fh, fx, fy + fh, fr);
+        ctx.arcTo(fx, fy + fh, fx, fy, fr); ctx.arcTo(fx, fy, fx + fw, fy, fr); ctx.closePath();
+        ctx.clip('evenodd');
+      }
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(31,77,58,0.14)';
+      ctx.beginPath();
+      edges.forEach(function (e) { ctx.moveTo(P[e[0]].x, P[e[0]].y); ctx.lineTo(P[e[1]].x, P[e[1]].y); });
+      ctx.stroke();
+      nodes.forEach(function (n, i) {
+        n.glow = Math.max(0, n.glow - dt / 900);
+        ctx.fillStyle = 'rgba(31,77,58,0.3)';
+        ctx.beginPath(); ctx.arc(P[i].x, P[i].y, 2, 0, 6.283); ctx.fill();
+        if (n.glow > 0) { ctx.fillStyle = 'rgba(184,137,58,' + (0.5 * n.glow).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(P[i].x, P[i].y, 2 + 6 * n.glow, 0, 6.283); ctx.fill(); }
+      });
+      if (now > nextDot) {
+        var st = Math.floor(Math.random() * nodes.length);
+        if (nodes[st] && nodes[st].links.length) dotPulses.push({ a: st, b: nodes[st].links[Math.floor(Math.random() * nodes[st].links.length)], k: 0, hops: 2 });
+        nextDot = now + (boxes.length ? 1400 : 800) + Math.random() * 800;
+      }
+      var moreDots = [];
+      dotPulses = dotPulses.filter(function (p) {
+        p.k += dt / 1100;
+        var A = P[p.a], B = P[p.b], k = Math.min(1, p.k);
+        ctx.fillStyle = 'rgba(184,137,58,0.8)';
+        ctx.beginPath(); ctx.arc(A.x + (B.x - A.x) * k, A.y + (B.y - A.y) * k, 2.2, 0, 6.283); ctx.fill();
+        if (p.k >= 1) {
+          nodes[p.b].glow = 1;
+          if (p.hops > 1) { var nb = nodes[p.b].links.filter(function (j) { return j !== p.a; }); if (nb.length) moreDots.push({ a: p.b, b: nb[Math.floor(Math.random() * nb.length)], k: 0, hops: p.hops - 1 }); }
+          return false;
+        }
+        return true;
+      }).concat(moreDots);
+
+      ctx.restore();
+      if (!boxes.length) return;
+
+      // 2. workflow links
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(31,77,58,0.28)';
+      links.forEach(function (l) {
+        ctx.globalAlpha = flowAlpha[boxes[l.a].flow];
+        if (ctx.globalAlpha < 0.01) return;
+        var c = curve(boxes[l.a], boxes[l.b]);
+        ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.bezierCurveTo(c[2], c[3], c[4], c[5], c[6], c[7]); ctx.stroke();
+        ctx.fillStyle = 'rgba(31,77,58,0.35)';
+        ctx.beginPath(); ctx.arc(c[0], c[1], 2.6, 0, 6.283); ctx.arc(c[6], c[7], 2.6, 0, 6.283); ctx.fill();
+      });
+
+      // 3. signals flowing along the links
+      if (now > nextFlow) {
+        if (compact) { activeFlow = flowTurn % FLOWS.length; fireAt = now + 500; }
+        else fire(FLOWS[flowTurn % FLOWS.length].first);
+        flowTurn++; nextFlow = now + (compact ? 3600 : 3200);
+      }
+      if (fireAt && now > fireAt) { fire(FLOWS[activeFlow].first); fireAt = 0; }
+      if (compact) flowAlpha = flowAlpha.map(function (a, i) { var to = i === activeFlow ? 1 : 0; return a + (to - a) * Math.min(1, dt / 220); });
+      var nextHops = [];
+      flowPulses = flowPulses.filter(function (p) {
+        p.k += dt / 900;
+        var l = links[p.link], c = curve(boxes[l.a], boxes[l.b]), k = Math.min(1, p.k);
+        ctx.globalAlpha = flowAlpha[boxes[l.a].flow];
+        for (var i = 6; i >= 0; i--) {
+          var q = bez(c, Math.max(0, k - i * 0.035));
+          ctx.fillStyle = 'rgba(184,137,58,' + (0.9 - i * 0.13).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(q.x, q.y, 2.8 - i * 0.25, 0, 6.283); ctx.fill();
+        }
+        if (p.k >= 1) { fire(l.b, nextHops); return false; }
+        return true;
+      }).concat(nextHops);
+
+      // 4. boxes, icons and labels
+      ctx.font = (compact ? '500 10px' : '500 11px') + ' Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      boxes.forEach(function (bx) {
+        bx.lit = Math.max(0, bx.lit - dt / 1400);
+        ctx.globalAlpha = flowAlpha[bx.flow];
+        if (ctx.globalAlpha < 0.01) return;
+        var L = bx.lit;
+        if (L > 0) { ctx.shadowColor = 'rgba(184,137,58,' + (0.55 * L).toFixed(2) + ')'; ctx.shadowBlur = 18 * L; }
+        roundRect(bx.x, bx.y, box, box, 10);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+        ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 1.2 + L; ctx.strokeStyle = L > 0.02 ? 'rgba(184,137,58,' + (0.35 + 0.65 * L).toFixed(2) + ')' : 'rgba(31,77,58,0.22)';
+        ctx.stroke();
+        ctx.save();
+        var sc = box * 0.5 / 24;
+        ctx.translate(bx.x + box * 0.25, bx.y + box * 0.25); ctx.scale(sc, sc);
+        ctx.lineWidth = 1.8 / sc * sc * 1.1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        if (bx.gold) { ctx.fillStyle = 'rgba(184,137,58,' + (0.55 + 0.45 * L).toFixed(2) + ')'; ctx.fill(bx.icon); }
+        else { ctx.strokeStyle = 'rgba(31,77,58,' + (0.55 + 0.4 * L).toFixed(2) + ')'; ctx.stroke(bx.icon); }
+        ctx.restore();
+        ctx.fillStyle = 'rgba(93,99,112,' + (0.75 + 0.25 * L).toFixed(2) + ')';
+        ctx.fillText(bx.label, bx.x + box / 2, bx.y + box + 7);
+      });
+      ctx.globalAlpha = 1;
+    };
+    var start = function () { if (!running && !document.hidden) { running = true; lastT = 0; raf = requestAnimationFrame(frame); } };
+    var stop = function () { running = false; cancelAnimationFrame(raf); };
+    var heroVisible = true;
+    var go = function () { build(); net.classList.add('on'); start(); };
+    // wait for the hero text to finish sliding in so the free space is measured correctly
+    setTimeout(go, 1200);
+    new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; if (heroVisible) start(); else stop(); }).observe(hero);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (heroVisible) start(); });
+    var nw = window.innerWidth;
+    window.addEventListener('resize', function () { if (window.innerWidth !== nw) { nw = window.innerWidth; phone = window.matchMedia('(max-width: 820px)').matches; build(); } });
+  })();
+
   /* ---------- Reveal on scroll ---------- */
   var groups = [
     '.section-head',
