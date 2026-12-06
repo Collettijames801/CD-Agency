@@ -63,10 +63,34 @@
     var later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
     var setStatus = function (t) { if (statusEl && t) statusEl.textContent = t; };
     var api = { loop: loop, playing: false };
+    // green (business side) messages type out word by word, like a chat reply
+    var typed = Array.prototype.map.call(demo.querySelectorAll('.cd-msg.ai[data-at]'), function (msg) {
+      var who = msg.querySelector('.who');
+      var text = '';
+      Array.prototype.slice.call(msg.childNodes).forEach(function (n) {
+        if (n !== who) { text += n.textContent; msg.removeChild(n); }
+      });
+      var out = document.createElement('span');
+      out.className = 'typed';
+      out.textContent = text.trim();
+      msg.appendChild(out);
+      return { msg: msg, out: out, words: text.trim().split(/\s+/) };
+    });
+    var typeOut = function (t) {
+      var i = 0;
+      t.out.textContent = '';
+      var step = function () {
+        i++;
+        t.out.textContent = t.words.slice(0, i).join(' ');
+        if (i < t.words.length) timers.push(setTimeout(step, 55));
+      };
+      step();
+    };
     api.stop = function () { timers.forEach(clearTimeout); timers = []; clearInterval(clock); api.playing = false; };
     api.reset = function () {
       api.stop();
       Array.prototype.forEach.call(items, function (el) { el.classList.remove('show'); });
+      typed.forEach(function (t) { t.out.textContent = t.words.join(' '); });
       setStatus(label('start', 'Incoming call'));
       if (timeEl) timeEl.textContent = '0:00';
       secs = 0;
@@ -84,6 +108,7 @@
       Array.prototype.forEach.call(items, function (el) {
         later(+el.getAttribute('data-at'), function () {
           el.classList.add('show');
+          typed.forEach(function (t) { if (t.msg === el) typeOut(t); });
           if (el.hasAttribute('data-status')) setStatus(el.getAttribute('data-status'));
           if (el.classList.contains('cd-pane-b')) demo.classList.add('phase-b');
         });

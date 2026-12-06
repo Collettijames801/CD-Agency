@@ -500,3 +500,20 @@ html:not(.motion) .sc-cover, html:not(.motion) .sc-arrow { display: none; }
   .sc-face .cd-card, .sc-cover { box-shadow: 0 14px 28px -14px rgba(0,0,0,.6); }
   .cd-card { box-shadow: 0 1px 2px rgba(20,20,20,.04), 0 10px 24px -12px rgba(31,77,58,.2); }
 }
+
+/* ---------- Buttons respond when pressed ---------- */
+.btn, .sc-tab, .sc-arrow, .sc-more { transition-property: background-color, border-color, color, box-shadow, transform; }
+.btn:active, .sc-tab:active, .sc-arrow:active { transform: scale(.97); transition-duration: .08s; }
+
+/* ---------- Demo payoffs land with a stamp ---------- */
+.motion .call-demo .cd-booked.show,
+.motion .call-demo .cd-chip[data-at].show,
+.motion .call-demo .cd-review.show { animation: cd-stamp .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes cd-stamp {
+  0%   { opacity: 0; transform: scale(1.28) rotate(-3deg); }
+  55%  { opacity: 1; transform: scale(.97) rotate(.6deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* buttons inside the demos get a real press instead of staying pushed in */
+.motion .call-demo .cd-btn.show, .motion .call-demo .cd-sbtn.show { transform: none; animation: cd-press .42s ease-out; }
+@keyframes cd-press { 0% { transform: scale(1); } 35% { transform: scale(.9); } 100% { transform: scale(1); } }
