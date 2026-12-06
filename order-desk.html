@@ -193,7 +193,8 @@
   <div class="wrap"><p class="crumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="index.html#services">Services</a> &nbsp;/&nbsp; Automated Order Desk</p></div>
 
   <header class="hero">
-    <div class="wrap">
+    <div class="wrap hero-grid">
+     <div class="hero-copy">
       <span class="eyebrow">Automated Order Desk</span>
       <h1>Order emails read, checked <span>and entered.</span></h1>
       <p class="lead">Incoming order emails matched against your product list, flagged when an item, a price or the stock does not look right, and entered into your accounting app once someone on your team approves it.</p>
@@ -201,6 +202,23 @@
         <a href="index.html#contact" class="btn btn-primary">Request a quote</a>
         <a href="#how" class="btn btn-ghost">How it works</a>
       </div>
+     </div>
+     <figure class="call-demo" role="img" aria-label="Sample: an order email is read, each item is checked against stock and price, a team member approves it and it is entered in QuickBooks." data-loop="11000">
+            <div class="cd-card" aria-hidden="true">
+              <div class="cd-head"><span class="cd-live"><i></i><b class="cd-status" data-start="New order email">New order email</b></span><span class="cd-num">PO 4471</span></div>
+              <div class="cd-body">
+                <div class="cd-email" data-at="600"><span class="cd-when">From: Harbor Builders &middot; 7:52 AM</span><b>Order for Thursday delivery</b><span>20 bags mortar mix, 6 rebar #4, 2 boxes wedge anchors</span></div>
+                <div class="cd-lines" data-at="1800" data-status="Checking items">
+                  <div class="cd-line" data-at="2200"><span>Mortar mix, 80 lb</span><span>&times;20</span><em class="ok">In stock</em></div>
+                  <div class="cd-line" data-at="2800"><span>Rebar #4, 20 ft</span><span>&times;6</span><em class="ok">In stock</em></div>
+                  <div class="cd-line" data-at="3400"><span>Wedge anchors, box</span><span>&times;2</span><em class="warn">Price changed</em></div>
+                </div>
+                <div class="cd-approve" data-at="4800"><span>Waiting for your team</span><span class="cd-btn" data-at="5600" data-status="Approved">Approve order</span></div>
+                <div class="cd-chip" data-at="6700" data-status="Entered"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4L18 8"/></svg>Entered in QuickBooks &middot; Invoice #1048</div>
+              </div>
+            </div>
+            <figcaption>Sample, for illustration</figcaption>
+          </figure>
     </div>
   </header>
 

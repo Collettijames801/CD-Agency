@@ -445,6 +445,145 @@
   </div>
 </section>
 
+<section id="demos" class="showcase" aria-labelledby="sc-heading">
+  <div class="sc-reveal">
+    <div class="sc-pin">
+      <h2 id="sc-heading" class="sc-title"><span class="sc-w1">See it</span><span class="sc-window" aria-hidden="true"></span><span class="sc-w2">in action</span></h2>
+  <div class="sc-band">
+    <div class="wrap">
+      <p class="sc-sub">Six services, one system. Each sample below plays out what happens for a customer, start to finish.</p>
+    </div>
+    <div class="sc-stage" tabindex="-1">
+      <button class="sc-arrow prev" type="button" aria-label="Previous service"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sc-ring">
+
+        <!-- 1. AI Receptionist -->
+        <article class="sc-face" data-name="AI Receptionist" data-href="ai-receptionist.html">
+          <div class="sc-cover"><span class="sc-snap"><span class="cd-cal"><small>Tue</small>10:00</span></span><b>AI Receptionist</b></div>
+          <div class="call-demo sc-demo" data-end="9600" data-loop="12500" data-clock="1">
+            <div class="cd-card">
+              <div class="cd-head"><span class="cd-live"><i></i><b class="cd-status" data-start="Incoming call" data-run="On call" data-done="Call ended">Incoming call</b></span><span class="cd-num">(732) 555-0148</span><span class="cd-time">0:00</span></div>
+              <div class="cd-body">
+                <div class="cd-msg caller" data-at="1300"><span class="who">Caller</span>Hi, my furnace stopped working. Can someone come out this week?</div>
+                <div class="cd-typing" data-at="3000" data-off="4200"><i></i><i></i><i></i></div>
+                <div class="cd-msg ai" data-at="4200"><span class="who">AI receptionist</span>I can help with that. I have Tuesday at 10 AM or Wednesday at 2 PM open.</div>
+                <div class="cd-msg caller" data-at="6700"><span class="who">Caller</span>Tuesday works.</div>
+                <div class="cd-booked" data-at="8100" data-status="Booked"><span class="cd-cal"><small>Tue</small>10:00</span><span><b>Appointment booked</b><br>Tuesday, 10:00 AM &middot; Furnace repair</span><svg class="cd-check" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Follow-Up -->
+        <article class="sc-face" data-name="Follow-Up" data-href="follow-up.html">
+          <div class="sc-cover"><span class="sc-snap"><span class="cd-sms">Sorry we missed you!</span></span><b>Follow-Up Text &amp; Email</b></div>
+          <div class="call-demo sc-demo" data-loop="11000">
+            <div class="cd-card">
+              <div class="cd-head"><span class="cd-live"><i class="miss"></i><b class="cd-status" data-start="Missed call">Missed call</b></span><span class="cd-num">(732) 555-0193 &middot; 2:14 PM</span></div>
+              <div class="cd-body">
+                <div class="cd-row" data-at="700"><span class="cd-ico miss"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2zM16 3l5 5M21 3l-5 5"/></svg></span><span><b>Missed call</b><span class="cd-when">You were on a job</span></span></div>
+                <div class="cd-msg ai" data-at="1900" data-status="Text sent"><span class="who">Auto text &middot; 8 seconds later</span>Hi, this is Shoreline Heating. Sorry we missed your call! How can we help?</div>
+                <div class="cd-msg caller" data-at="4200"><span class="who">Customer</span>Need a quote for a new water heater.</div>
+                <div class="cd-msg ai" data-at="6000"><span class="who">Auto text</span>Happy to help. Pick a time for a free estimate here and we'll see you then.</div>
+                <div class="cd-chip" data-at="7700" data-status="Lead saved"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4L18 8"/></svg>Lead saved &middot; follow-up set for tomorrow</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Review Management -->
+        <article class="sc-face" data-name="Reviews" data-href="review-management.html">
+          <div class="sc-cover"><span class="sc-snap sc-stars-snap">&#9733;&#9733;&#9733;&#9733;&#9733;</span><b>Google Review Management</b></div>
+          <div class="call-demo sc-demo" data-loop="10500">
+            <div class="cd-card">
+              <div class="cd-head"><span class="cd-live"><i></i><b class="cd-status" data-start="Job completed">Job completed</b></span><span class="cd-num">Furnace repair &middot; 3:40 PM</span></div>
+              <div class="cd-body">
+                <div class="cd-row" data-at="700"><span class="cd-ico"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 12.5l4 4L18 8"/></svg></span><span><b>Job marked done</b><span class="cd-when">Maria R. &middot; Furnace repair</span></span></div>
+                <div class="cd-msg ai" data-at="1900" data-status="Request sent"><span class="who">Review request &middot; text</span>Thanks for choosing Shoreline Heating! Would you mind leaving us a quick review?</div>
+                <div class="cd-review" data-at="3700" data-status="New review">
+                  <div class="cd-review-top"><span class="cd-avatar">M</span><span><b>Maria R.</b><span class="cd-when">Google review &middot; just now</span></span></div>
+                  <span class="cd-stars" data-at="4300"><i>&#9733;</i><i>&#9733;</i><i>&#9733;</i><i>&#9733;</i><i>&#9733;</i></span>
+                  <div class="cd-review-text">Fast, friendly and fixed the same day. Highly recommend.</div>
+                </div>
+                <div class="cd-chip" data-at="6800" data-status="Reply posted"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4L18 8"/></svg>Owner reply posted: "Thank you, Maria!"</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Automated Order Desk -->
+        <article class="sc-face" data-name="Order Desk" data-href="order-desk.html">
+          <div class="sc-cover"><span class="sc-snap sc-lines-snap"><i></i><i></i><i></i></span><b>Automated Order Desk</b></div>
+          <div class="call-demo sc-demo" data-loop="11000">
+            <div class="cd-card">
+              <div class="cd-head"><span class="cd-live"><i></i><b class="cd-status" data-start="New order email">New order email</b></span><span class="cd-num">PO 4471</span></div>
+              <div class="cd-body">
+                <div class="cd-email" data-at="600"><span class="cd-when">From: Harbor Builders &middot; 7:52 AM</span><b>Order for Thursday delivery</b><span>20 bags mortar mix, 6 rebar #4, 2 boxes wedge anchors</span></div>
+                <div class="cd-lines" data-at="1800" data-status="Checking items">
+                  <div class="cd-line" data-at="2200"><span>Mortar mix, 80 lb</span><span>&times;20</span><em class="ok">In stock</em></div>
+                  <div class="cd-line" data-at="2800"><span>Rebar #4, 20 ft</span><span>&times;6</span><em class="ok">In stock</em></div>
+                  <div class="cd-line" data-at="3400"><span>Wedge anchors, box</span><span>&times;2</span><em class="warn">Price changed</em></div>
+                </div>
+                <div class="cd-approve" data-at="4800"><span>Waiting for your team</span><span class="cd-btn" data-at="5600" data-status="Approved">Approve order</span></div>
+                <div class="cd-chip" data-at="6700" data-status="Entered"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4L18 8"/></svg>Entered in QuickBooks &middot; Invoice #1048</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Web Design -->
+        <article class="sc-face" data-name="Web Design" data-href="web-design.html">
+          <div class="sc-cover"><span class="sc-snap sc-phone-snap"><i></i></span><b>Web Design</b></div>
+          <div class="call-demo sc-demo" data-loop="10000">
+            <div class="cd-card">
+              <div class="cd-head"><span class="cd-live"><i></i><b class="cd-status" data-start="Visitor on your site">Visitor on your site</b></span><span class="cd-num">Mobile</span></div>
+              <div class="cd-body cd-body-center">
+                <div class="cd-phone">
+                  <div class="cd-site-nav" data-at="500"><b>Shoreline Heating</b><span>&#9776;</span></div>
+                  <div class="cd-site-hero" data-at="1000"><small>24/7 &middot; Monmouth County</small><b>Heat out? We're on the way.</b></div>
+                  <div class="cd-site-btns" data-at="1600"><span class="cd-sbtn">Call now</span><span class="cd-sbtn pri" data-at="3000" data-status="Booking">Book online</span></div>
+                  <div class="cd-slots" data-at="3900"><span>Today 4 PM</span><span class="pick" data-at="4900">Tomorrow 9 AM</span><span>Tomorrow 1 PM</span></div>
+                  <div class="cd-chip" data-at="6000" data-status="Job booked"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4L18 8"/></svg>Booking request sent to you</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Meta Ads -->
+        <article class="sc-face" data-name="Meta Ads" data-href="meta-ads.html">
+          <div class="sc-cover"><span class="sc-snap sc-ad-snap"><i></i><span>Sponsored</span></span><b>Meta Ads</b></div>
+          <div class="call-demo sc-demo" data-loop="10500">
+            <div class="cd-card">
+              <div class="cd-head"><span class="cd-live"><i></i><b class="cd-status" data-start="Ad running">Ad running</b></span><span class="cd-num">Your service area</span></div>
+              <div class="cd-body">
+                <div class="cd-ad" data-at="500">
+                  <div class="cd-ad-top"><span class="cd-avatar">S</span><span><b>Shoreline Heating</b><span class="cd-when">Sponsored</span></span></div>
+                  <div class="cd-ad-img"><b>Furnace tune-up</b><span>Book before the cold hits</span></div>
+                  <div class="cd-ad-cta"><span>Fast quotes in your area</span><span class="cd-btn" data-at="2300" data-status="Lead form">Get quote</span></div>
+                </div>
+                <div class="cd-form" data-at="3100">
+                  <div class="cd-field" data-at="3500"><small>Name</small>Maria R.</div>
+                  <div class="cd-field" data-at="4100"><small>Phone</small>(732) 555-0122</div>
+                </div>
+                <div class="cd-chip" data-at="5600" data-status="New lead"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4L18 8"/></svg>New lead &middot; texted to you instantly</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+      <button class="sc-arrow next" type="button" aria-label="Next service"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="wrap">
+      <div class="sc-tabs" role="tablist" aria-label="Choose a service"></div>
+      <p class="sc-note">Samples for illustration. Shoreline Heating and the customers shown are made up.</p>
+    </div>
+  </div>
+    </div>
+  </div>
+</section>
+
 <section id="how">
   <div class="wrap">
     <div class="section-head">

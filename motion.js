@@ -48,6 +48,234 @@
   var hero = document.querySelector('.hero');
   if (hero) requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.add('in'); }); });
 
+  /* ---------- Demo player ----------
+     Each [data-at] element appears that many ms into the demo. Optional per
+     element: data-off (hide again), data-status (new header text). The demo
+     root sets data-loop (length) and, for calls, data-end (hang up). */
+  function makePlayer(demo, onDone) {
+    var items = demo.querySelectorAll('[data-at]');
+    var statusEl = demo.querySelector('.cd-status');
+    var timeEl = demo.querySelector('.cd-time');
+    var callEnd = +demo.getAttribute('data-end') || 0;
+    var loop = +demo.getAttribute('data-loop') || 14600;
+    var label = function (k, fallback) { return (statusEl && statusEl.getAttribute('data-' + k)) || fallback; };
+    var timers = [], clock = null, secs = 0;
+    var later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
+    var setStatus = function (t) { if (statusEl && t) statusEl.textContent = t; };
+    var api = { loop: loop, playing: false };
+    api.stop = function () { timers.forEach(clearTimeout); timers = []; clearInterval(clock); api.playing = false; };
+    api.reset = function () {
+      api.stop();
+      Array.prototype.forEach.call(items, function (el) { el.classList.remove('show'); });
+      setStatus(label('start', 'Incoming call'));
+      if (timeEl) timeEl.textContent = '0:00';
+      secs = 0;
+      demo.classList.remove('live', 'fading', 'ended', 'phase-b');
+    };
+    api.play = function () {
+      api.reset(); api.playing = true;
+      later(700, function () {
+        demo.classList.add('live');
+        if (timeEl) {
+          setStatus(label('run', 'On call'));
+          clock = setInterval(function () { secs++; timeEl.textContent = Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2); }, 1000);
+        }
+      });
+      Array.prototype.forEach.call(items, function (el) {
+        later(+el.getAttribute('data-at'), function () {
+          el.classList.add('show');
+          if (el.hasAttribute('data-status')) setStatus(el.getAttribute('data-status'));
+          if (el.classList.contains('cd-pane-b')) demo.classList.add('phase-b');
+        });
+        if (el.hasAttribute('data-off')) later(+el.getAttribute('data-off'), function () { el.classList.remove('show'); });
+      });
+      if (callEnd) later(callEnd, function () {
+        clearInterval(clock); demo.classList.remove('live'); demo.classList.add('ended');
+        if (!demo.querySelector('.cd-pane-b.show')) setStatus(label('done', 'Call ended'));
+      });
+      later(loop - 600, function () { demo.classList.add('fading'); });
+      later(loop, function () { api.playing = false; if (onDone) onDone(); });
+    };
+    return api;
+  }
+
+  /* ---------- Hero demo: loops while on screen ---------- */
+  document.querySelectorAll('.call-demo:not(.sc-demo)').forEach(function (demo) {
+    var visible = false;
+    var player = makePlayer(demo, function () { if (visible && !document.hidden) player.play(); });
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible) { if (!player.playing) player.play(); } else player.reset();
+    }, { threshold: 0.25 }).observe(demo);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) player.reset(); else if (visible) player.play();
+    });
+  });
+
+  /* ---------- Showcase: scroll reveal (computers only) ---------- */
+  var reveal = document.querySelector('.sc-reveal');
+  var bigScreen = window.matchMedia('(min-width: 821px) and (hover: hover)');
+  if (reveal) {
+    var pin = reveal.querySelector('.sc-pin');
+    // The window follows the scroll position, but glides toward it instead of
+    // jumping, so a fast flick of the wheel still looks like a smooth open.
+    var target = 0, shown = 0, gliding = false;
+    var measure = function () {
+      var r = reveal.getBoundingClientRect();
+      target = Math.max(0, Math.min(1, (68 - r.top) / ((r.height - pin.clientHeight) * 0.8)));
+    };
+    var paint = function (p) {
+      var vw = pin.clientWidth, ph = pin.clientHeight;
+      var e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease in-out
+      var fs = parseFloat(getComputedStyle(pin.querySelector('.sc-title')).fontSize);
+      var w0 = fs * 1.5, h0 = fs * 2.3;
+      var w = w0 + (vw - w0) * e, h = h0 + (ph - h0) * e;
+      pin.style.setProperty('--p', p.toFixed(3));
+      pin.style.setProperty('--ix', ((vw - w) / 2).toFixed(1) + 'px');
+      pin.style.setProperty('--iy', ((ph - h) / 2).toFixed(1) + 'px');
+      pin.style.setProperty('--wr', (16 * (1 - e)).toFixed(1) + 'px');
+      pin.style.setProperty('--sc', (0.82 + 0.18 * e).toFixed(3));
+    };
+    var last = 0;
+    var glide = function (now) {
+      var dt = last ? Math.min(64, now - last) : 16;
+      last = now;
+      var diff = target - shown;
+      if (Math.abs(diff) < 0.001) { shown = target; paint(shown); gliding = false; last = 0; return; }
+      shown += diff * (1 - Math.exp(-dt / 130)); // same feel at 60 Hz or 120 Hz
+      paint(shown);
+      requestAnimationFrame(glide);
+    };
+    var rScroll = function () {
+      if (!bigScreen.matches) return;
+      measure();
+      if (!gliding) { gliding = true; last = 0; requestAnimationFrame(glide); }
+    };
+    window.addEventListener('scroll', rScroll, { passive: true });
+    window.addEventListener('resize', function () { if (bigScreen.matches) { measure(); shown = target; paint(shown); } });
+    if (bigScreen.matches) { measure(); shown = target; paint(shown); }
+  }
+
+  /* ---------- Showcase: cylinder carousel ---------- */
+  var band = document.querySelector('.sc-band');
+  if (band) (function () {
+    var stage = band.querySelector('.sc-stage');
+    var ring = band.querySelector('.sc-ring');
+    var originals = Array.prototype.slice.call(ring.querySelectorAll('.sc-face'));
+    var services = originals.length;
+    // fill the cylinder with a second copy of every card so the curve stays gentle
+    originals.forEach(function (f) { var c = f.cloneNode(true); c.setAttribute('data-clone', ''); ring.appendChild(c); });
+    var faces = Array.prototype.slice.call(ring.querySelectorAll('.sc-face'));
+    var tabsEl = band.querySelector('.sc-tabs');
+    var n = faces.length, step = 360 / n;
+    var current = 0, rot = 0, radius = 0, userPicked = false, inView = false;
+    var more = document.createElement('a');
+    more.className = 'sc-more';
+    stage.insertAdjacentElement('afterend', more);
+
+    var tabs = originals.map(function (f, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sc-tab'; b.setAttribute('role', 'tab');
+      b.innerHTML = '<span></span><i class="bar"></i>';
+      b.firstChild.textContent = f.getAttribute('data-name');
+      b.addEventListener('click', function () { pickService(i); });
+      tabsEl.appendChild(b);
+      return b;
+    });
+
+    var players = faces.map(function (f, i) {
+      return makePlayer(f.querySelector('.sc-demo'), function () {
+        if (!inView || document.hidden) return;
+        if (userPicked) start(); else go(current + 1);
+      });
+    });
+
+    var layout = function () {
+      var fw = Math.min(380, Math.round(window.innerWidth * 0.8));
+      ring.style.setProperty('--fw', fw + 'px');
+      radius = Math.round(fw / 2 / Math.tan(Math.PI / n)) + (window.innerWidth < 821 ? 30 : 70);
+      faces.forEach(function (f, i) { f.style.transform = 'rotateY(' + (i * step) + 'deg) translateZ(' + radius + 'px)'; });
+      place();
+    };
+    var place = function () {
+      ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateX(-4deg) rotateY(' + rot + 'deg)';
+    };
+    var bar = function () {
+      var sv = current % services;
+      tabs.forEach(function (t, i) {
+        var b = t.querySelector('.bar');
+        b.classList.remove('run');
+        t.setAttribute('aria-selected', i === sv ? 'true' : 'false');
+        t.tabIndex = i === sv ? 0 : -1;
+      });
+      if (tabsEl.scrollWidth > tabsEl.clientWidth) tabsEl.scrollTo({ left: tabs[sv].offsetLeft - 24, behavior: 'smooth' });
+      var b2 = tabs[sv].querySelector('.bar');
+      tabs[sv].style.setProperty('--dur', players[current].loop + 'ms');
+      void b2.offsetWidth;
+      if (inView) b2.classList.add('run');
+    };
+    var start = function () {
+      players.forEach(function (p, i) { if (i !== current) p.reset(); });
+      bar();
+      if (inView && !document.hidden) setTimeout(function () { players[current].play(); bar(); }, 450);
+    };
+    var go = function (j) {
+      j = ((j % n) + n) % n;
+      var d = j - current;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      rot -= d * step;
+      current = j;
+      faces.forEach(function (f, i) { f.classList.toggle('is-active', i === current); f.setAttribute('aria-hidden', i === current ? 'false' : 'true'); });
+      more.href = faces[current].getAttribute('data-href');
+      more.textContent = 'Explore ' + faces[current].getAttribute('data-name') + ' →';
+      place();
+      start();
+    };
+    var pick = function (j) { userPicked = true; go(j); };
+    // jump to the nearest card showing that service
+    var pickService = function (sv) {
+      var best = null;
+      for (var k = 0; k < n; k++) {
+        if (k % services !== sv) continue;
+        var d = k - current; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
+        if (best === null || Math.abs(d) < Math.abs(best)) best = d;
+      }
+      pick(current + best);
+    };
+
+    faces.forEach(function (f, i) { f.addEventListener('click', function () { if (i !== current) pick(i); }); });
+    band.querySelector('.sc-arrow.prev').addEventListener('click', function () { pick(current - 1); });
+    band.querySelector('.sc-arrow.next').addEventListener('click', function () { pick(current + 1); });
+    tabsEl.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault(); pick(current + (e.key === 'ArrowRight' ? 1 : -1)); tabs[current % services].focus();
+      }
+    });
+    // swipe
+    var sx = null, sy = null;
+    stage.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
+    stage.addEventListener('pointerup', function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) pick(current + (dx < 0 ? 1 : -1));
+      sx = null;
+    });
+
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      if (inView) start(); else players.forEach(function (p) { p.reset(); });
+    }, { threshold: 0.35 }).observe(stage);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) players.forEach(function (p) { p.reset(); }); else if (inView) start();
+    });
+    var lw = window.innerWidth;
+    window.addEventListener('resize', function () { if (window.innerWidth !== lw) { lw = window.innerWidth; layout(); } });
+
+    layout();
+    go(0);
+  })();
+
   /* ---------- Reveal on scroll ---------- */
   var groups = [
     '.section-head',
