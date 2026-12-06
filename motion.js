@@ -112,19 +112,22 @@
     });
   });
 
-  /* ---------- Showcase: scroll reveal (computers only) ---------- */
-  var reveal = document.querySelector('.sc-reveal');
-  var bigScreen = window.matchMedia('(min-height: 560px)'); // any screen tall enough for the effect, phones included
-  if (reveal) {
+  /* ---------- Window reveals ("See it in action", "How it works") ----------
+     You look through a narrow window between the words; scrolling opens it until
+     the dark band behind fills the screen. If the band holds process steps, the
+     last stretch of the pinned scroll fills them in one by one. */
+  var bigScreen = window.matchMedia('(min-height: 560px)'); // any screen tall enough, phones included
+  document.querySelectorAll('.sc-reveal').forEach(function (reveal) {
     var pin = reveal.querySelector('.sc-pin');
-    // The window follows the scroll position, but glides toward it instead of
-    // jumping, so a fast flick of the wheel still looks like a smooth open.
-    var target = 0, shown = 0, gliding = false;
+    var steps = reveal.querySelectorAll('.steps .step');
+    var openShare = steps.length ? 0.62 : 0.8; // part of the pinned scroll spent opening the window
+    var target = 0, shown = 0, gliding = false, last = 0;
     var measure = function () {
       var r = reveal.getBoundingClientRect();
-      target = Math.max(0, Math.min(1, (68 - r.top) / ((r.height - pin.clientHeight) * 0.8)));
+      target = Math.max(0, Math.min(1, (68 - r.top) / (r.height - pin.clientHeight)));
     };
-    var paint = function (p) {
+    var paint = function (q) {
+      var p = Math.min(1, q / openShare);
       var vw = pin.clientWidth, ph = pin.clientHeight;
       var e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease in-out
       var fs = parseFloat(getComputedStyle(pin.querySelector('.sc-title')).fontSize);
@@ -135,29 +138,36 @@
       pin.style.setProperty('--iy', ((ph - h) / 2).toFixed(1) + 'px');
       pin.style.setProperty('--wr', (16 * (1 - e)).toFixed(1) + 'px');
       pin.style.setProperty('--sc', (0.82 + 0.18 * e).toFixed(3));
+      if (steps.length) {
+        var f = Math.max(0, Math.min(1, (q - openShare) / ((1 - openShare) * 0.85)));
+        Array.prototype.forEach.call(steps, function (st, i) {
+          var v = Math.max(0, Math.min(1, f * steps.length - i));
+          st.style.setProperty('--fill', v.toFixed(3));
+          st.classList.toggle('done', v >= 1);
+        });
+      }
     };
-    var last = 0;
     var glide = function (now) {
       var dt = last ? Math.min(64, now - last) : 16;
       last = now;
       var diff = target - shown;
       if (Math.abs(diff) < 0.001) { shown = target; paint(shown); gliding = false; last = 0; return; }
-      shown += diff * (1 - Math.exp(-dt / 130)); // same feel at 60 Hz or 120 Hz
+      shown += diff * (1 - Math.exp(-dt / 130)); // glides instead of jumping; same feel at 60 or 120 Hz
       paint(shown);
       requestAnimationFrame(glide);
     };
-    var rScroll = function () {
+    var onScroll = function () {
       if (!bigScreen.matches) return;
       measure();
       if (!gliding) { gliding = true; last = 0; requestAnimationFrame(glide); }
     };
-    window.addEventListener('scroll', rScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { if (bigScreen.matches) { measure(); shown = target; paint(shown); } });
     if (bigScreen.matches) { measure(); shown = target; paint(shown); }
-  }
+  });
 
   /* ---------- Showcase: cylinder carousel ---------- */
-  var band = document.querySelector('.sc-band');
+  var band = document.querySelector('.showcase .sc-band');
   if (band) (function () {
     var stage = band.querySelector('.sc-stage');
     var ring = band.querySelector('.sc-ring');
@@ -435,7 +445,7 @@
   });
 
   /* ---------- Process timeline: fill tied to scroll position ---------- */
-  var stepLists = document.querySelectorAll('.steps');
+  var stepLists = Array.prototype.filter.call(document.querySelectorAll('.steps'), function (l) { return !l.closest('.sc-pin'); });
   if (stepLists.length) {
     var ticking = false;
     var update = function () {
