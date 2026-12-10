@@ -230,7 +230,7 @@
   .btn-primary:hover { background: var(--amber-dark); box-shadow: 0 10px 24px -8px rgba(207,143,12,.6); transform: translateY(-1px); }
   .hero { padding: 112px 0 104px; border-bottom: 0; }
   .hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.8rem); line-height: 1.04; letter-spacing: -0.025em; margin-bottom: 36px; }
-  .hero-spec { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; max-width: 720px; margin-top: 48px; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .hero-spec { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; max-width: 600px; margin-top: 48px; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .hero-spec li { display: inline-flex; align-items: center; gap: 8px; }
   .hero-spec li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
   .card, .step, .policy, .faq details, .sub { border-radius: var(--r); }
@@ -289,6 +289,12 @@
   .faq-ask span { color: var(--muted); font-size: .95rem; margin-bottom: 14px; }
   .faq-layout .faq { max-width: none; }
   @media (max-width: 860px) { .faq-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; } .faq-side { position: static; } .faq-ask { display: none; } }
+  /* Split heading rows, Example tags */
+  .section-head:has(.sh-side) { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  .section-head p.sh-side { margin: 0 0 6px; max-width: 440px; font-size: 1rem; text-align: right; text-wrap: balance; }
+  #how .section-head p.sh-side { color: #b7c2bb; }
+  @media (max-width: 720px) { .section-head p.sh-side { text-align: left; } }
+  .sc-face .cd-head::after { content: "Example"; flex: none; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; font-size: .66rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--card); }
   </style>
 <script type="application/ld+json">
 {
@@ -443,6 +449,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2>What missed calls are costing you</h2>
+      <p class="sh-side">Move the sliders. Every number updates as you go.</p>
     </div>
     <div class="calc-grid">
       <div class="calc-inputs">
@@ -625,6 +632,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2>Services</h2>
+      <p class="sh-side">Each one works alone or as part of one managed system.</p>
     </div>
     <div class="grid">
 
@@ -705,6 +713,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2>Our process</h2>
+      <p class="sh-side">Most clients are up and running within two weeks.</p>
     </div>
     <div class="steps">
       <div class="step"><h3>1. Consultation</h3><p>We review how your business handles calls, leads, orders and reviews today, then recommend the services with the clearest return.</p></div>

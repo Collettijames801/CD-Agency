@@ -150,6 +150,25 @@
     .cta-box { padding: 40px 22px; }
     .pricing { padding: 24px; }
   }
+
+  /* ===== Refresh (Dec 2026): same system as the homepage ===== */
+  :root { --amber: #e8a317; --amber-dark: #cf8f0c; --r: 10px; }
+  nav .wrap { max-width: none; padding: 0 32px; }
+  .nav-links { margin-left: auto; margin-right: 28px; }
+  .btn { border-radius: var(--r); }
+  .btn-primary { background: var(--amber); color: #14231c; box-shadow: 0 6px 18px -6px rgba(207,143,12,.55); transition: background-color .15s, box-shadow .2s, transform .15s; }
+  .btn-primary:hover { background: var(--amber-dark); transform: translateY(-1px); }
+  .cta-box .btn-primary { background: #fff; color: var(--accent); box-shadow: none; }
+  .hero { border-bottom: 0; }
+  section { padding: clamp(72px, 9vw, 112px) 0; border-top: 0; }
+  .section-head { margin-bottom: 56px; }
+  .section-head h2 { line-height: 1.1; }
+  .section-head h2::after { margin-top: 20px; }
+  .section-head p { margin-top: 20px; max-width: 580px; line-height: 1.65; }
+  .card, .step, .policy, .faq details, .sub, .pricing, .other { border-radius: var(--r); }
+  .cta-box { border-radius: calc(var(--r) + 6px); }
+  @media (max-width: 860px) { nav .wrap { padding: 0 20px; } .nav-links { margin: 0; } }
+  @media (max-width: 720px) { section { padding: 72px 0; } .section-head { margin-bottom: 40px; } }
 </style>
 <link rel="stylesheet" href="motion.css">
 </head>

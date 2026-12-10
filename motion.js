@@ -384,6 +384,7 @@
     var still = false; // phones: has the still dot web been drawn yet
     var running = false, raf = 0, lastT = 0, nextDot = 0, nextFlow = 600, flowTurn = 0;
     var phone = window.matchMedia('(max-width: 820px)').matches;
+    var heroDotPulses = false; // calm background: the workflows are the one moving thing here
 
     var build = function () {
       // phones draw at a lower resolution (the lines are faint, so it looks the same)
@@ -421,7 +422,7 @@
       var free = right - left;
       if (!hasPath) return;
       flowArea = null;
-      compact = free < 330;
+      compact = free < 300;
       var spanX, x0, yFor;
       if (compact) {
         // phones and narrow windows: one workflow at a time in the strip under the buttons
@@ -461,11 +462,8 @@
       var pad = compact ? 14 : 34;
       flowArea = { x: Math.min.apply(null, xs) - pad, y: Math.min.apply(null, ys) - pad,
                    x2: Math.max.apply(null, xs) + box + pad, y2: Math.max.apply(null, ys) + box + pad + (compact ? 8 : 0) };
-      nodes.forEach(function (n) {
-        n.hide = n.x > flowArea.x - 12 && n.x < flowArea.x2 + 12 && n.y > flowArea.y - 12 && n.y < flowArea.y2 + 12;
-      });
-      edges = edges.filter(function (e) { return !nodes[e[0]].hide && !nodes[e[1]].hide; });
-      nodes.forEach(function (n, i) { n.links = n.links.filter(function (j) { return !n.hide && !nodes[j].hide; }); });
+      // the dot web runs straight through the workflow area; the boxes sit on top of it
+      nodes.forEach(function (n) { n.hide = false; });
       if (phone) {
         if (!flowCv) {
           flowCv = document.createElement('canvas');
@@ -514,7 +512,7 @@
       var dt = lastT ? Math.min(60, now - lastT) : 16;
       lastT = now;
       var t = now / 1000;
-      // 1. faint dot network (kept out of the workflow area so the boxes sit on a clean patch)
+      // 1. faint dot network (runs behind the workflows too)
       var P = phone ? nodes : nodes.map(function (n) { return pos(n, t); });
       if (phone) {
         if (!still) {
@@ -550,7 +548,7 @@
         n.glow = Math.max(0, n.glow - dt / 900);
         if (n.glow > 0) { ctx.fillStyle = 'rgba(184,137,58,' + (0.5 * n.glow).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(P[i].x, P[i].y, 2 + 6 * n.glow, 0, 6.283); ctx.fill(); }
       });
-      if (!phone && now > nextDot) {
+      if (!phone && heroDotPulses && now > nextDot) {
         var st = Math.floor(Math.random() * nodes.length);
         if (nodes[st] && nodes[st].hide) st = -1;
         if (nodes[st] && nodes[st].links.length) dotPulses.push({ a: st, b: nodes[st].links[Math.floor(Math.random() * nodes[st].links.length)], k: 0, hops: 2 });
