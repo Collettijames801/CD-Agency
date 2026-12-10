@@ -486,6 +486,7 @@
       var w = 0; Array.prototype.forEach.call(range.getClientRects(), function (r) { w = Math.max(w, r.right - el.getBoundingClientRect().left); });
       return w || el.getBoundingClientRect().width;
     };
+    var ease = function (a) { return a * a * (3 - 2 * a); }; // smooth in and out for the crossfade
     var pos = function (n, t) { return { x: n.x + Math.cos(n.a + t * n.s) * n.r, y: n.y + Math.sin(n.a * 1.3 + t * n.s * .8) * n.r }; };
     // n8n-style curve: leaves the right side of one box, enters the left side of the next
     var curve = function (A, B) {
@@ -508,7 +509,7 @@
 
     var frame = function (now) {
       raf = requestAnimationFrame(frame);
-      if (phone && now - lastT < 32) return; // ~30 fps on phones (only the small workflow layer redraws)
+      if (phone && now - lastT < 14) return; // full frame rate on phones (only the small workflow layer redraws)
       var dt = lastT ? Math.min(60, now - lastT) : 16;
       lastT = now;
       var t = now / 1000;
@@ -573,7 +574,7 @@
       // 2. workflow links
       ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(31,77,58,0.45)';
       links.forEach(function (l) {
-        ctx.globalAlpha = flowAlpha[boxes[l.a].flow];
+        ctx.globalAlpha = ease(flowAlpha[boxes[l.a].flow]);
         if (ctx.globalAlpha < 0.01) return;
         var c = curve(boxes[l.a], boxes[l.b]);
         ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.bezierCurveTo(c[2], c[3], c[4], c[5], c[6], c[7]); ctx.stroke();
@@ -583,18 +584,18 @@
 
       // 3. signals flowing along the links
       if (now > nextFlow) {
-        if (compact) { activeFlow = flowTurn % FLOWS.length; fireAt = now + 500; }
+        if (compact) { activeFlow = flowTurn % FLOWS.length; fireAt = now + 620; }
         else fire(FLOWS[flowTurn % FLOWS.length].first);
         flowTurn++; nextFlow = now + (compact ? 3600 : 3200);
       }
       if (fireAt && now > fireAt) { fire(FLOWS[activeFlow].first); fireAt = 0; }
-      // straight 300 ms crossfade, so the previous workflow is fully gone before the next one runs
-      if (compact) flowAlpha = flowAlpha.map(function (a, i) { var to = i === activeFlow ? 1 : 0, st = dt / 300; return to > a ? Math.min(1, a + st) : Math.max(0, a - st); });
+      // eased 520 ms crossfade, so the previous workflow is fully gone before the next one runs
+      if (compact) flowAlpha = flowAlpha.map(function (a, i) { var to = i === activeFlow ? 1 : 0, st = dt / 520; return to > a ? Math.min(1, a + st) : Math.max(0, a - st); });
       var nextHops = [];
       flowPulses = flowPulses.filter(function (p) {
         p.k += dt / 900;
         var l = links[p.link], c = curve(boxes[l.a], boxes[l.b]), k = Math.min(1, p.k);
-        ctx.globalAlpha = flowAlpha[boxes[l.a].flow];
+        ctx.globalAlpha = ease(flowAlpha[boxes[l.a].flow]);
         for (var i = 6; i >= 0; i--) {
           var q = bez(c, Math.max(0, k - i * 0.035));
           ctx.fillStyle = 'rgba(232,163,23,' + (1 - i * 0.13).toFixed(2) + ')';
@@ -608,7 +609,7 @@
       ctx.font = (compact ? '500 10.5px' : '500 12px') + ' Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       boxes.forEach(function (bx) {
         bx.lit = Math.max(0, bx.lit - dt / 1400);
-        ctx.globalAlpha = flowAlpha[bx.flow];
+        ctx.globalAlpha = ease(flowAlpha[bx.flow]);
         if (ctx.globalAlpha < 0.01) return;
         var L = bx.lit;
         if (L > 0.02) {
