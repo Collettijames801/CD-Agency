@@ -220,6 +220,75 @@
     body.nav-open { overflow: hidden; }
       body.nav-open { overflow: hidden; }
     }
+
+  /* ===== Refresh (Dec 2026): bolder hero, full-width nav, one accent ===== */
+  :root { --amber: #e8a317; --amber-dark: #cf8f0c; --r: 10px; }
+  nav .wrap { max-width: none; padding: 0 32px; }
+  .nav-links { margin-left: auto; margin-right: 28px; }
+  .btn { border-radius: var(--r); }
+  .btn-primary { background: var(--amber); color: #14231c; box-shadow: 0 6px 18px -6px rgba(207,143,12,.55); transition: background-color .15s, box-shadow .2s, transform .15s; }
+  .btn-primary:hover { background: var(--amber-dark); box-shadow: 0 10px 24px -8px rgba(207,143,12,.6); transform: translateY(-1px); }
+  .hero { padding: 112px 0 104px; border-bottom: 0; }
+  .hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.8rem); line-height: 1.04; letter-spacing: -0.025em; margin-bottom: 36px; }
+  .hero-spec { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; max-width: 720px; margin-top: 48px; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .hero-spec li { display: inline-flex; align-items: center; gap: 8px; }
+  .hero-spec li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
+  .card, .step, .policy, .faq details, .sub { border-radius: var(--r); }
+  .cta-box { border-radius: calc(var(--r) + 6px); }
+  .grid { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 22px; }
+  .card { padding: 36px 32px; gap: 16px; }
+  .card h3 { font-size: 1.6rem; }
+  .card p { font-size: 1.06rem; }
+  .card ul { font-size: 1rem; gap: 8px; }
+  .icon { width: 54px; height: 54px; border-radius: var(--r); }
+  .icon svg { width: 26px; height: 26px; }
+  .price { font-size: .98rem; }
+  @media (max-width: 860px) { nav .wrap { padding: 0 20px; } .nav-links { margin: 0; } }
+  @media (max-width: 720px) { .hero { padding: 72px 0 56px; } .card { padding: 28px 24px; } .card h3 { font-size: 1.4rem; } }
+  /* Spacing system, measured against Stripe, Linear, Vercel, Ramp, Mercury and Aesop:
+     tight inside a group, big jumps between groups. Steps: 8 16 24 32 48 64 96 128 */
+  .hero .hero-live { margin-top: 16px; }
+  section { padding: clamp(72px, 9vw, 112px) 0; border-top: 0; }
+  #services, #how, #contact { background: var(--bg); }
+  #calc, #faq { background: #f3f0ea; }
+  .section-head { margin-bottom: 64px; }
+  .section-head h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.1; }
+  .section-head h2::after { margin-top: 20px; }
+  .section-head p { margin-top: 20px; max-width: 580px; font-size: 1.05rem; line-height: 1.65; }
+  .faq details { background: var(--card); }
+  main .showcase { border-top: 0; }
+  .calc .btn.calc-cta { background: var(--amber); border-color: var(--amber); color: #14231c; }
+  .calc .btn.calc-cta:hover { background: var(--amber-dark); border-color: var(--amber-dark); }
+  @media (max-width: 720px) { section { padding: 72px 0; } .section-head { margin-bottom: 40px; } .hero-spec { margin-top: 36px; } }
+  /* Contrast + hook pass */
+  .hero h1 .rot { display: inline-block; font: inherit; color: inherit; transition: opacity .35s, transform .35s cubic-bezier(.22,.61,.36,1), filter .35s; }
+  .hero h1 .rot.out { opacity: 0; transform: translateY(-.35em); filter: blur(4px); }
+  .hero h1 .rot.in0 { opacity: 0; transform: translateY(.35em); filter: blur(4px); transition: none; }
+  .hero h1 .rw { position: relative; display: inline-block; font-style: inherit; }
+  .hero h1 .rw::after { content: ""; position: absolute; left: 0; right: .12em; bottom: .02em; height: .065em; border-radius: 99px; background: var(--amber); transform: scaleX(1); transform-origin: left center; transition: transform .7s cubic-bezier(.22,.61,.36,1) .2s; }
+  .hero h1 .rot.out .rw::after, .hero h1 .rot.in0 .rw::after { transform: scaleX(0); transition: none; }
+  .motion .hero:not(.in) h1 .rw::after { transform: scaleX(0); }
+  .motion .hero.in h1 .rw::after { transition-delay: 1s; }
+  #calc { background: var(--bg); }
+  #faq { background: #f3f0ea; }
+  #how { background: #10291f; color: #e9e6df; }
+  #how .section-head h2 { color: #fff; }
+  #how .step { background: rgba(255,255,255,.045); border-color: rgba(255,255,255,.1); border-top-color: rgba(255,255,255,.16); }
+  #how .step h3 { color: #fff; }
+  #how .step p { color: #b7c2bb; }
+  #how .steps .step.done h3 { color: var(--amber); }
+  #how .steps .step::before { background: var(--amber); }
+  #contact { background: var(--accent); }
+  #contact .cta-box { background: transparent; border-top: 0; padding: 24px 0; }
+  /* FAQ: heading and a contact prompt on the left, questions on the right */
+  .faq-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 64px; align-items: start; }
+  .faq-side { position: sticky; top: 108px; }
+  .faq-side .section-head { margin-bottom: 40px; }
+  .faq-ask { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .faq-ask b { font-weight: 600; }
+  .faq-ask span { color: var(--muted); font-size: .95rem; margin-bottom: 14px; }
+  .faq-layout .faq { max-width: none; }
+  @media (max-width: 860px) { .faq-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; } .faq-side { position: static; } .faq-ask { display: none; } }
   </style>
 <script type="application/ld+json">
 {
@@ -358,21 +427,65 @@
 <header class="hero">
   <canvas class="hero-net" aria-hidden="true"></canvas>
   <div class="wrap">
-    <span class="eyebrow">Based out of New Jersey</span>
-    <h1>Less busywork.<br><span>More booked work.</span></h1>
-    <p>CD Automate designs, installs and manages AI phone answering, automated follow-up, order processing, advertising and review systems for businesses. Built for owners who want to grow without adding staff.</p>
+    <h1 aria-label="Less busywork. More booked work.">Less busywork.<br><span aria-hidden="true">More <b class="rot"><i class="rw">booked work.</i></b></span></h1>
     <div class="hero-ctas">
       <a href="#contact" class="btn btn-primary">Schedule a consultation</a>
       <a href="#services" class="btn btn-ghost">View services</a>
     </div>
+    <ul class="hero-spec" aria-label="What we set up">
+      <li>AI Receptionist</li><li>Follow-Up</li><li>Order Desk</li><li>Reviews</li><li>Web Design</li><li>Meta Ads</li>
+    </ul>
     <div class="hero-live"><span class="live-dot" aria-hidden="true"></span><b>Online 24/7</b><span class="hero-time"> Everything is handled, day and night.</span></div>
   </div>
 </header>
 
+<section id="calc" class="calc">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>What missed calls are costing you</h2>
+    </div>
+    <div class="calc-grid">
+      <div class="calc-inputs">
+        <label class="calc-field">
+          <span class="calc-label">Calls you miss per week <output id="o-calls">8</output></span>
+          <input type="range" id="c-calls" min="1" max="50" step="1" value="8">
+        </label>
+        <label class="calc-field">
+          <span class="calc-label">Average job value <output id="o-value">$350</output></span>
+          <input type="range" id="c-value" min="50" max="5000" step="50" value="350">
+        </label>
+        <label class="calc-field">
+          <span class="calc-label">Missed callers who would have booked <output id="o-rate">30%</output></span>
+          <input type="range" id="c-rate" min="5" max="80" step="5" value="30">
+        </label>
+        <p class="calc-note">Estimate only, based on the numbers you enter. Many callers who reach voicemail call the next business on the list instead.</p>
+      </div>
+      <div class="calc-panel" aria-live="polite">
+        <div class="calc-top"><span class="live-dot" aria-hidden="true"></span>Estimated revenue lost</div>
+        <div class="calc-big"><span id="r-month">$3,640</span><small>per month</small></div>
+        <div class="calc-row">
+          <div><span class="calc-k">Per year</span><b id="r-year">$43,680</b></div>
+          <div><span class="calc-k">Jobs missed each month</span><b id="r-jobs">10</b></div>
+        </div>
+        <div class="calc-meter" aria-hidden="true"><i id="r-meter"></i></div>
+        <p class="calc-math" id="r-math">8 calls a week &times; 30% booking &times; $350 per job</p>
+        <a href="#contact" class="btn btn-primary calc-cta">See how much of that we can recover</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="demos" class="showcase" aria-labelledby="sc-heading">
   <div class="sc-reveal">
     <div class="sc-pin">
+      <ul class="sc-stats" aria-label="At a glance">
+        <li><b>24/7</b><span>Calls answered, nights and weekends</span></li>
+        <li><b>6</b><span>Services that work as one system</span></li>
+        <li><b>Monthly</b><span>Billing, with no long-term contracts on most services</span></li>
+        <li><b>2 weeks</b><span>Most clients are fully up and running</span></li>
+      </ul>
       <h2 id="sc-heading" class="sc-title"><span class="sc-w1">See it</span><span class="sc-window" aria-hidden="true"></span><span class="sc-w2">in action</span></h2>
+      <p class="sc-hint">Six real-world samples, start to finish. <span>Keep scrolling</span></p>
   <div class="sc-band">
     <div class="wrap">
       <p class="sc-sub">Six services, one system. Each sample below plays out what happens for a customer, start to finish.</p>
@@ -512,7 +625,6 @@
   <div class="wrap">
     <div class="section-head">
       <h2>Services</h2>
-      <p>Each service can stand alone or be combined into one managed system. Most services are billed monthly with no long-term contracts. Some include a one-time setup fee, which is always listed up front in the quote. AI Receptionist, Web Design, Meta Ads and Automated Order Desk are priced by custom quote to fit each business.</p>
     </div>
     <div class="grid">
 
@@ -588,48 +700,11 @@
 
 
 
-<section id="calc" class="calc">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>What missed calls are costing you</h2>
-      <p>Move the sliders to estimate it for your business. Every number updates as you go.</p>
-    </div>
-    <div class="calc-grid">
-      <div class="calc-inputs">
-        <label class="calc-field">
-          <span class="calc-label">Calls you miss per week <output id="o-calls">8</output></span>
-          <input type="range" id="c-calls" min="1" max="50" step="1" value="8">
-        </label>
-        <label class="calc-field">
-          <span class="calc-label">Average job value <output id="o-value">$350</output></span>
-          <input type="range" id="c-value" min="50" max="5000" step="50" value="350">
-        </label>
-        <label class="calc-field">
-          <span class="calc-label">Missed callers who would have booked <output id="o-rate">30%</output></span>
-          <input type="range" id="c-rate" min="5" max="80" step="5" value="30">
-        </label>
-        <p class="calc-note">Estimate only, based on the numbers you enter. Many callers who reach voicemail call the next business on the list instead.</p>
-      </div>
-      <div class="calc-panel" aria-live="polite">
-        <div class="calc-top"><span class="live-dot" aria-hidden="true"></span>Estimated revenue lost</div>
-        <div class="calc-big"><span id="r-month">$3,640</span><small>per month</small></div>
-        <div class="calc-row">
-          <div><span class="calc-k">Per year</span><b id="r-year">$43,680</b></div>
-          <div><span class="calc-k">Jobs missed each month</span><b id="r-jobs">10</b></div>
-        </div>
-        <div class="calc-meter" aria-hidden="true"><i id="r-meter"></i></div>
-        <p class="calc-math" id="r-math">8 calls a week &times; 30% booking &times; $350 per job</p>
-        <a href="#contact" class="btn btn-primary calc-cta">See how much of that we can recover</a>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section id="how">
   <div class="wrap">
     <div class="section-head">
       <h2>Our process</h2>
-      <p>Most clients are fully operational within two weeks.</p>
     </div>
     <div class="steps">
       <div class="step"><h3>1. Consultation</h3><p>We review how your business handles calls, leads, orders and reviews today, then recommend the services with the clearest return.</p></div>
@@ -642,8 +717,16 @@
 
 <section id="faq">
   <div class="wrap">
-    <div class="section-head">
-      <h2>Common questions</h2>
+    <div class="faq-layout">
+    <div class="faq-side">
+      <div class="section-head">
+        <h2>Common questions</h2>
+      </div>
+      <div class="faq-ask">
+        <b>Don't see your question?</b>
+        <span>Call or text (732) 299-4366</span>
+        <a href="#contact" class="btn btn-primary">Ask us directly</a>
+      </div>
     </div>
     <div class="faq">
       <details>
@@ -690,6 +773,7 @@
         <summary>Can I hear the AI receptionist before signing up?</summary>
         <p>Yes. Reach out and we will set up a time for you to hear the AI receptionist in action before you commit to anything.</p>
       </details>
+    </div>
     </div>
   </div>
 </section>

@@ -44,6 +44,31 @@
     }
   }
 
+  /* ---------- Hero headline: the last phrase rotates through what we handle ---------- */
+  var rot = document.querySelector('.hero h1 .rot');
+  if (rot) (function () {
+    var words = ['booked work.', 'answered calls.', 'closed orders.', '5-star reviews.'], k = 0;
+    var rw = rot.querySelector('.rw') || rot;
+    var size = function () {
+      var w = 0, keep = rw.textContent;
+      words.forEach(function (t) { rw.textContent = t; w = Math.max(w, rw.getBoundingClientRect().width); });
+      rw.textContent = keep; rot.style.minWidth = Math.ceil(w) + 'px';
+    };
+    size();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+    setInterval(function () {
+      if (document.hidden) return;
+      rot.classList.add('out');
+      setTimeout(function () {
+        k = (k + 1) % words.length;
+        rw.textContent = words[k];
+        rot.classList.remove('out'); rot.classList.add('in0');
+        void rot.offsetWidth;
+        rot.classList.remove('in0');
+      }, 360);
+    }, 3000);
+  })();
+
   /* ---------- Hero intro ---------- */
   var hero = document.querySelector('.hero');
   if (hero) requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.add('in'); }); });
@@ -63,6 +88,11 @@
     var later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
     var setStatus = function (t) { if (statusEl && t) statusEl.textContent = t; };
     var api = { loop: loop, playing: false };
+    // first visible step (not a typing dot, not a typed reply) shows from the start
+    var first = Array.prototype.slice.call(items).filter(function (el) {
+      return !el.classList.contains('cd-typing') && !el.classList.contains('ai') && !el.hasAttribute('data-off');
+    }).sort(function (a, b) { return a.getAttribute('data-at') - b.getAttribute('data-at'); })[0];
+    if (first && +first.getAttribute('data-at') > 2500) first = null;
     // green (business side) messages type out word by word, like a chat reply
     var typed = Array.prototype.map.call(demo.querySelectorAll('.cd-msg.ai[data-at]'), function (msg) {
       var who = msg.querySelector('.who');
@@ -90,6 +120,7 @@
     api.reset = function () {
       api.stop();
       Array.prototype.forEach.call(items, function (el) { el.classList.remove('show'); });
+      if (first) first.classList.add('show');
       typed.forEach(function (t) { t.out.textContent = t.words.join(' '); });
       setStatus(label('start', 'Incoming call'));
       if (timeEl) timeEl.textContent = '0:00';
@@ -161,6 +192,11 @@
       pin.style.setProperty('--p', p.toFixed(3));
       pin.style.setProperty('--ix', ((vw - w) / 2).toFixed(1) + 'px');
       pin.style.setProperty('--iy', ((ph - h) / 2).toFixed(1) + 'px');
+      // the window starts on the title (near the top) and drifts to the centre as it opens
+      var tEl = pin.querySelector('.sc-title');
+      var cy0 = tEl.offsetTop + tEl.offsetHeight / 2, cy = cy0 + (ph / 2 - cy0) * e;
+      pin.style.setProperty('--it', Math.max(0, cy - h / 2).toFixed(1) + 'px');
+      pin.style.setProperty('--ib', Math.max(0, ph - cy - h / 2).toFixed(1) + 'px');
       pin.style.setProperty('--wr', (16 * (1 - e)).toFixed(1) + 'px');
       pin.style.setProperty('--sc', (0.82 + 0.18 * e).toFixed(3));
       if (steps.length) {
@@ -377,7 +413,7 @@
       boxes = []; links = []; flowPulses = []; flowArea = null;
       var copy = hero.querySelector('.wrap');
       var textRight = 0;
-      Array.prototype.forEach.call(copy.querySelectorAll('h1, p, .hero-ctas, .hero-live'), function (el) {
+      Array.prototype.forEach.call(copy.querySelectorAll('h1, p, .hero-ctas, .hero-spec, .hero-live'), function (el) {
         var r = el.getBoundingClientRect(), h = hero.getBoundingClientRect();
         textRight = Math.max(textRight, r.left - h.left + measureText(el));
       });
@@ -405,7 +441,7 @@
         };
         activeFlow = 0; flowAlpha = [1, 0, 0];
       } else {
-        box = free > 520 ? 46 : 40;
+        box = free > 520 ? 52 : 44;
         spanX = Math.min(free - box - 40, 560); x0 = left + (free - box - spanX) / 2;
         yFor = function (f, v) { return top + v * (bottom - top - box); };
         flowAlpha = [1, 1, 1];
@@ -537,13 +573,13 @@
       if (!boxes.length) return;
 
       // 2. workflow links
-      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(31,77,58,0.28)';
+      ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(31,77,58,0.45)';
       links.forEach(function (l) {
         ctx.globalAlpha = flowAlpha[boxes[l.a].flow];
         if (ctx.globalAlpha < 0.01) return;
         var c = curve(boxes[l.a], boxes[l.b]);
         ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.bezierCurveTo(c[2], c[3], c[4], c[5], c[6], c[7]); ctx.stroke();
-        ctx.fillStyle = 'rgba(31,77,58,0.35)';
+        ctx.fillStyle = 'rgba(31,77,58,0.55)';
         ctx.beginPath(); ctx.arc(c[0], c[1], 2.6, 0, 6.283); ctx.arc(c[6], c[7], 2.6, 0, 6.283); ctx.fill();
       });
 
@@ -563,37 +599,38 @@
         ctx.globalAlpha = flowAlpha[boxes[l.a].flow];
         for (var i = 6; i >= 0; i--) {
           var q = bez(c, Math.max(0, k - i * 0.035));
-          ctx.fillStyle = 'rgba(184,137,58,' + (0.9 - i * 0.13).toFixed(2) + ')';
-          ctx.beginPath(); ctx.arc(q.x, q.y, 2.8 - i * 0.25, 0, 6.283); ctx.fill();
+          ctx.fillStyle = 'rgba(232,163,23,' + (1 - i * 0.13).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(q.x, q.y, 3.6 - i * 0.3, 0, 6.283); ctx.fill();
         }
         if (p.k >= 1) { fire(l.b, nextHops); return false; }
         return true;
       }).concat(nextHops);
 
       // 4. boxes, icons and labels
-      ctx.font = (compact ? '500 10px' : '500 11px') + ' Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.font = (compact ? '500 10.5px' : '500 12px') + ' Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       boxes.forEach(function (bx) {
         bx.lit = Math.max(0, bx.lit - dt / 1400);
         ctx.globalAlpha = flowAlpha[bx.flow];
         if (ctx.globalAlpha < 0.01) return;
         var L = bx.lit;
         if (L > 0.02) {
-          var gw = 7 * L;
+          var gw = 9 * L;
           roundRect(bx.x - gw, bx.y - gw, box + gw * 2, box + gw * 2, 10 + gw);
-          ctx.fillStyle = 'rgba(184,137,58,' + (0.18 * L).toFixed(3) + ')'; ctx.fill();
+          ctx.fillStyle = 'rgba(232,163,23,' + (0.26 * L).toFixed(3) + ')'; ctx.fill();
         }
         roundRect(bx.x, bx.y, box, box, 10);
-        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
-        ctx.lineWidth = 1.2 + L; ctx.strokeStyle = L > 0.02 ? 'rgba(184,137,58,' + (0.35 + 0.65 * L).toFixed(2) + ')' : 'rgba(31,77,58,0.22)';
+        ctx.shadowColor = 'rgba(20,35,28,0.10)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 1.2 + L; ctx.strokeStyle = L > 0.02 ? 'rgba(232,163,23,' + (0.4 + 0.6 * L).toFixed(2) + ')' : 'rgba(31,77,58,0.32)';
         ctx.stroke();
         ctx.save();
         var sc = box * 0.5 / 24;
         ctx.translate(bx.x + box * 0.25, bx.y + box * 0.25); ctx.scale(sc, sc);
         ctx.lineWidth = 1.8 / sc * sc * 1.1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         if (bx.gold) { ctx.fillStyle = 'rgba(184,137,58,' + (0.55 + 0.45 * L).toFixed(2) + ')'; ctx.fill(bx.icon); }
-        else { ctx.strokeStyle = 'rgba(31,77,58,' + (0.55 + 0.4 * L).toFixed(2) + ')'; ctx.stroke(bx.icon); }
+        else { ctx.strokeStyle = 'rgba(31,77,58,' + (0.8 + 0.2 * L).toFixed(2) + ')'; ctx.stroke(bx.icon); }
         ctx.restore();
-        ctx.fillStyle = 'rgba(93,99,112,' + (0.75 + 0.25 * L).toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(40,46,56,' + (0.8 + 0.2 * L).toFixed(2) + ')';
         ctx.fillText(bx.label, bx.x + box / 2, bx.y + box + 7);
       });
       ctx.globalAlpha = 1;
@@ -848,7 +885,7 @@
       var r = rects[n];
       if (r.top > vh * 1.4 || r.bottom < -vh * 0.5) { if (el.__rv !== 0 && r.top > vh) setRv(el, 0); return; }
       var i = +el.style.getPropertyValue('--i') || 0;
-      var p = (vh * 0.97 - r.top) / (vh * 0.2) - i * 0.12;
+      var p = (vh * 1.04 - r.top) / (vh * 0.16) - i * 0.08;
       p = Math.max(0, Math.min(1, p));
       if (r.top < 0) p = 1; // already scrolled past: stay shown
       setRv(el, p);
