@@ -646,25 +646,8 @@
     window.addEventListener('resize', function () { if (window.innerWidth !== nw) { nw = window.innerWidth; phone = window.matchMedia('(max-width: 820px)').matches; build(); } });
   })();
 
-  /* ---------- Live status line: uses the visitor's own clock ---------- */
-  var timeEl = document.querySelector('.hero-time');
-  if (timeEl) {
-    var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    var liveLine = function () {
-      var d = new Date(), h = d.getHours(), day = d.getDay();
-      var clock = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      var weekend = day === 0 || day === 6, open = !weekend && h >= 8 && h < 18;
-      var tail = open ? 'Everything is handled, even when your team is busy.'
-        : weekend ? 'It\u2019s the weekend. Everything is still handled.'
-        : h >= 22 || h < 6 ? 'Your office is closed. Everything is still handled.'
-        : 'It\u2019s after hours. Everything is still handled.';
-      timeEl.textContent = ' It’s ' + clock + ' on ' + days[day] + '. ' + tail;
-    };
-    var bold = document.querySelector('.hero-live b');
-    if (bold) bold.textContent = 'Online now';
-    liveLine();
-    setInterval(liveLine, 30000);
-  }
+  /* Live status line: removed Dec 2026. The hero keeps the static
+     "Online 24/7. Everything is handled, day and night." from the HTML. */
 
   /* ---------- Section titles write in behind a gold cursor the first time they appear ---------- */
   var decodeOnce = function (h) {
@@ -822,7 +805,10 @@
       var b = box(state.cards[i + 1]);
       var x1, y1, x2, y2;
       if (Math.abs(a.top - b.top) < 4) {            // same row: link across the gap
-        y1 = y2 = a.top - g0.top + 51;
+        // line up with the first line of the card title (icons were removed Dec 2026)
+        var h = state.cards[i].querySelector('h3');
+        var off = h ? (h.offsetTop - (h.offsetParent === state.cards[i] ? 0 : a.top)) + (parseFloat(getComputedStyle(h).lineHeight) || 34) / 2 : 51;
+        y1 = y2 = a.top - g0.top + off;
         x1 = a.right - g0.left; x2 = b.left - g0.left;
       } else if (Math.abs(a.left - b.left) < 4) {   // stacked (phones): link down the gap
         x1 = x2 = a.left - g0.left + 51;

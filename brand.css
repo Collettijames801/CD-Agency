@@ -1,0 +1,157 @@
+/* =====================================================================
+   CD Automate brand layer (Dec 2026)
+   Loaded last on every page, so these rules win over the older inline
+   styles. One place for the look; delete the <link> to undo it all.
+
+   THE RULES
+   Look:    warm cream paper, dark green ink, serif headlines. Calm and
+            premium, closer to a consulting firm than a startup. Light
+            theme only.
+   Color:   base   --accent  #1f4d3a  dark green (logo, links, icons)
+            accent --amber   #e8a317  used twice per screen at most:
+                                      the main button + one highlight
+            ink    --text    #1a1c20   muted --muted #5d6370
+            paper  --bg #faf8f4  --card #ffffff  --card-2 #f3f0ea
+            Nothing else. No gold, no bright greens.
+   Fonts:   Fraunces (headlines) + Manrope (everything else). No Inter.
+   Type:    five styles only, see --t-* below.
+   Grid:    12 columns, 1200px max, 24px gutters.
+   Effects: one glow, in the homepage hero. No gradient fills, no
+            decorative pill badges, no emojis.
+   ===================================================================== */
+
+:root {
+  --font-head: "Fraunces", Georgia, serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+
+  /* Five text styles */
+  --t-display: clamp(3rem, 8.8vw, 7.4rem);  /* hero headline only */
+  --t-h2: clamp(2rem, 3.6vw, 2.9rem);       /* section headings */
+  --t-h3: 1.4rem;                           /* card + step titles */
+  --t-body: 1.0625rem;                      /* all reading text */
+  --t-label: .75rem;                        /* small uppercase labels */
+
+  /* One accent */
+  --amber: #e8a317; --amber-dark: #cf8f0c;
+  --gold: var(--accent); --gold-dark: var(--accent);
+
+  /* Grid */
+  --wrap: 1200px; --gutter: 24px;
+}
+
+/* ---------- Step 4: fonts + five text styles ---------- */
+body { font-family: var(--font-body); font-size: var(--t-body); line-height: 1.65; }
+h1, h2, h3, .logo, .sc-stats b { font-family: var(--font-head); }
+
+.section-head h2, .cta-box h2 { font-size: var(--t-h2); line-height: 1.08; letter-spacing: -0.015em; }
+.card h3, .step h3, .policy h3, .faq-side h3 { font-size: var(--t-h3); line-height: 1.25; }
+
+p, .card p, .card ul, .step p, .policy p, .faq details p, .faq summary,
+.section-head p, .section-head p.sh-side, .price, .hero-live, .sc-hint,
+.sc-stats span, .faq-ask span, .nav-links, .sub a, .btn, footer {
+  font-size: var(--t-body);
+}
+.btn, .nav-links { font-size: .95rem; } /* controls sit a hair under body */
+
+.eyebrow, .hero-spec, .calc-top, .sc-hint span, .sc-face .cd-head::after {
+  font-size: var(--t-label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+}
+
+/* The italic second line used a third font (Source Serif 4). Fraunces has its own italic. */
+.hero h1 span, h1 > span, .cd-site-hero b { font-family: var(--font-head); }
+
+/* ---------- Step 3: one accent ---------- */
+.icon { background: var(--accent-dim); }
+.icon svg { stroke: var(--accent); }
+.section-head h2::after { background: var(--accent); opacity: .9; }
+#how .section-head h2::after { background: rgba(255,255,255,.5); }
+.hero .eyebrow::before { background: var(--accent); }
+.cta-box { border-top: 0; }
+.calc-row b { color: #fff; }
+.calc input[type=range]:focus-visible { outline-color: var(--accent); }
+.live-dot, .cd-live i { background: #2f7a5a; }
+/* Header button: outline, so it never competes with the hero button */
+nav .btn-primary {
+  background: transparent; color: var(--accent); border: 1.5px solid var(--accent);
+  box-shadow: none; transform: none;
+}
+nav .btn-primary:hover { background: var(--accent); color: #fff; box-shadow: none; transform: none; }
+
+/* ---------- Step 1: remove the AI tells ---------- */
+/* Flat fills instead of gradient fills */
+.calc-panel {
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 28px 100%,
+    #15191c;
+}
+.calc-meter i { background: var(--amber); }
+.cd-ad-img, .sc-ad-snap i { background: var(--accent); }
+.sc-band { background: var(--band, #10291f); }
+.band-glow { display: none; }
+/* Softer buttons: no glowing drop shadow */
+.btn-primary { box-shadow: none; }
+.btn-primary:hover { box-shadow: none; }
+/* "Example" tag on demos: keep the honesty, lose the pill */
+.sc-face .cd-head::after { border: 0; background: none; padding: 0; color: var(--muted); }
+
+/* ---------- Step 5: 12-column grid ---------- */
+.wrap { max-width: var(--wrap); padding: 0 var(--gutter); }
+.grid, .steps, .policies {
+  grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter);
+}
+.grid > .card { grid-column: span 4; }
+.grid > .card-bundle { grid-column: 1 / -1; }
+.steps > .step { grid-column: span 3; }
+.policies > .policy { grid-column: span 4; }
+.faq-layout { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.faq-layout > .faq-side { grid-column: span 4; }
+.faq-layout > .faq { grid-column: 6 / -1; }
+.sc-stats { width: min(var(--wrap), 100%); padding: 0 var(--gutter); }
+
+@media (max-width: 960px) {
+  .grid > .card, .steps > .step, .policies > .policy { grid-column: span 6; }
+  .grid > .card-bundle { grid-column: 1 / -1; }
+  .faq-layout > .faq-side, .faq-layout > .faq { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .grid > .card, .steps > .step, .policies > .policy { grid-column: 1 / -1; }
+  :root { --gutter: 20px; }
+}
+
+/* ---------- Step 6: bolder hero (homepage only; service pages keep their two-column hero) ---------- */
+.hero-home h1 {
+  font-size: var(--t-display); font-weight: 500; line-height: .98;
+  letter-spacing: -0.03em; max-width: none; margin-bottom: 44px;
+}
+/* The second line is allowed to run past the text column and over the
+   workflow diagram, so text and graphic layer instead of sitting apart. */
+.hero-home h1 span { position: relative; z-index: 2; }
+.hero-home .hero-ctas { max-width: 58%; }
+.hero-home .hero-live { max-width: 520px; }
+/* The one glow on the site: soft green light behind the diagram */
+.hero-home::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  right: -6%; top: 50%; width: min(760px, 60vw); aspect-ratio: 1; transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(47,122,90,.16), rgba(47,122,90,.05) 55%, transparent 100%);
+}
+.hero-home > .wrap { z-index: 1; }
+@media (max-width: 860px) {
+  .hero-home .hero-ctas { max-width: none; }
+  .hero-home::after { right: -30%; width: 110vw; top: 70%; }
+}
+
+/* ---------- Round 2 ---------- */
+/* One dark color: the calculator panel and the process reveal match the dark green band */
+.calc-panel {
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 28px 100%,
+    #10291f;
+}
+.how-reveal { --band: #10291f; }
+/* Fewer stock trimmings: upright second line instead of italic serif,
+   and no little bar under every section heading */
+.hero h1 span, h1 > span { font-style: normal; }
+.section-head h2::after { display: none; }
