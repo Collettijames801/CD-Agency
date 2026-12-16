@@ -121,7 +121,7 @@ nav .btn-primary:hover { background: var(--accent); color: #fff; box-shadow: non
 
 /* ---------- Step 6: bolder hero (homepage only; service pages keep their two-column hero) ---------- */
 .hero-home h1 {
-  font-size: var(--t-display); font-weight: 500; line-height: .98;
+  font-size: clamp(2.6rem, 6.3vw, 5.2rem); font-weight: 500; line-height: .98;
   letter-spacing: -0.03em; max-width: none; margin-bottom: 44px;
 }
 /* The second line is allowed to run past the text column and over the
