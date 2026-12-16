@@ -416,9 +416,8 @@
       var textRight = 0;
       Array.prototype.forEach.call(copy.querySelectorAll('h1, p, .hero-ctas, .hero-spec, .hero-live'), function (el) {
         var r = el.getBoundingClientRect(), h = hero.getBoundingClientRect();
-        // the big headline is meant to run into the diagram, so it only reserves up to half the hero
+        // reserve the full width of the text, including the headline's longest rotating phrase
         var w = measureText(el);
-        if (el.tagName === 'H1') w = Math.min(w, W * 0.5);
         textRight = Math.max(textRight, r.left - h.left + w);
       });
       var left = textRight + 60, right = W - 40, top = 92, bottom = H - 70;
