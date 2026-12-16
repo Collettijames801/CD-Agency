@@ -420,7 +420,7 @@
         var w = measureText(el);
         textRight = Math.max(textRight, r.left - h.left + w);
       });
-      var left = textRight + 60, right = W - 40, top = 92, bottom = H - 70;
+      var left = textRight + 100, right = W - 40, top = 72, bottom = H - 50;
       var free = right - left;
       if (!hasPath) return;
       flowArea = null;
@@ -546,6 +546,58 @@
       ctx.beginPath();
       nodes.forEach(function (n, i) { if (!n.hide) { ctx.moveTo(P[i].x + 2, P[i].y); ctx.arc(P[i].x, P[i].y, 2, 0, 6.283); } });
       ctx.fill();
+      // a few background dots carry small service icons on their own layer (so the left-side fade doesn't wash them out),
+      // spread evenly around the headline and the workflows; they flash gold when a pulse reaches them
+      if (hasPath) {
+        if (!hero.__icCv) {
+          var cv = document.createElement('canvas'); cv.className = 'hero-icons'; cv.setAttribute('aria-hidden', 'true');
+          cv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:0';
+          net.parentNode.insertBefore(cv, net.nextSibling); hero.__icCv = cv; hero.__icCtx = cv.getContext('2d');
+        }
+        var icv = hero.__icCv, ic = hero.__icCtx;
+        if (icv.width !== Math.round(W * dpr) || icv.height !== Math.round(H * dpr)) { icv.width = Math.round(W * dpr); icv.height = Math.round(H * dpr); icv.style.width = W + 'px'; icv.style.height = H + 'px'; }
+        if (nodes.__icKeyed !== true) {
+          nodes.__icKeyed = true;
+          var hr = hero.getBoundingClientRect(), rects = [];
+          hero.querySelectorAll('.wrap h1, .wrap .hero-ctas, .wrap .hero-live, .wrap p').forEach(function (el) {
+            var r = el.getBoundingClientRect(); rects.push([r.left - hr.left - 30, r.top - hr.top - 30, r.right - hr.left + 30, r.bottom - hr.top + 30]);
+          });
+          if (flowArea) rects.push([flowArea.x - 25, flowArea.y - 25, flowArea.x2 + 25, flowArea.y2 + 25]);
+          var cand = [];
+          nodes.forEach(function (n) {
+            n.ic = null;
+            var blocked = n.hide || rects.some(function (r) { return n.x > r[0] && n.x < r[2] && n.y > r[1] && n.y < r[3]; });
+            if (!blocked && n.x > 60 && n.x < W - 60 && n.y > 28 && n.y < H - 24) cand.push(n);
+          });
+          var keys = ['phone', 'cal', 'mail', 'star', 'text', 'done'], picked = [];
+          var want = Math.min(keys.length, W < 900 ? 3 : 5);
+          if (cand.length) {
+            cand.sort(function (a, b) { return a.y - b.y; }); picked.push(cand[0]);
+            while (picked.length < want && picked.length < cand.length) {
+              var best = null, bd = -1;
+              cand.forEach(function (c) {
+                if (picked.indexOf(c) >= 0) return;
+                var d = Math.min.apply(null, picked.map(function (p) { return (p.x - c.x) * (p.x - c.x) + (p.y - c.y) * (p.y - c.y); }));
+                if (d > bd) { bd = d; best = c; }
+              });
+              picked.push(best);
+            }
+          }
+          picked.forEach(function (n, j) { n.ic = new Path2D(ICON[keys[j]]); });
+        }
+        ic.setTransform(dpr, 0, 0, dpr, 0, 0); ic.clearRect(0, 0, W, H);
+        nodes.forEach(function (n, i) {
+          if (!n.ic) return;
+          var x = P[i].x, y = P[i].y, g = n.glow || 0;
+          ic.beginPath(); ic.arc(x, y, 15, 0, 6.283);
+          ic.fillStyle = '#faf8f4'; ic.fill();
+          ic.lineWidth = 1; ic.strokeStyle = g > 0 ? 'rgba(184,137,58,' + (0.35 + 0.5 * g).toFixed(3) + ')' : 'rgba(31,77,58,0.2)'; ic.stroke();
+          ic.save(); ic.translate(x - 7.8, y - 7.8); ic.scale(0.65, 0.65);
+          ic.lineWidth = 2; ic.lineJoin = 'round'; ic.lineCap = 'round';
+          ic.strokeStyle = g > 0 ? 'rgba(184,137,58,' + (0.6 + 0.4 * g).toFixed(3) + ')' : 'rgba(31,77,58,0.5)';
+          ic.stroke(n.ic); ic.restore();
+        });
+      }
       }
       if (!phone) nodes.forEach(function (n, i) {
         n.glow = Math.max(0, n.glow - dt / 900);
